@@ -30,7 +30,8 @@ import ArrayVisualizer from '../components/visualizers/ArrayVisualizer';
 import StringsVisualizer from '../components/visualizers/StringsVisualizer';
 import AdvancedDSVisualizer from '../components/visualizers/AdvancedDSVisualizer'; 
 
-export default function SubPatternPage({ subPattern, progress, markComplete, markInProgress }) {
+// 1. ADDED toggleComplete TO PROPS
+export default function SubPatternPage({ subPattern, progress, markComplete, markInProgress, toggleComplete }) {
   const steps = subPattern.steps || [];
   const nav = useStepNavigation(steps.length);
   const currentState = steps[nav.currentStep]?.state;
@@ -222,13 +223,14 @@ export default function SubPatternPage({ subPattern, progress, markComplete, mar
         </ul>
       </section>
 
+      {/* 2. REMOVED disabled={isComplete} AND CHANGED TO onClick={() => toggleComplete(...)} */}
       <div className="completion-row">
         <button
           className={`btn-complete ${isComplete ? 'complete' : ''}`}
-          onClick={() => markComplete(subPattern.id)}
-          disabled={isComplete}
+          onClick={() => toggleComplete(subPattern.id)}
         >
-          <CheckCircle size={14} /> {isComplete ? 'Completed' : 'Mark as Complete'}
+          {/* 3. UPDATED BUTTON TEXT */}
+          <CheckCircle size={14} /> {isComplete ? 'Mark as Incomplete' : 'Mark as Complete'}
         </button>
       </div>
     </div>

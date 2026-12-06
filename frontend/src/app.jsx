@@ -121,7 +121,7 @@ const PAGE_SEQUENCE = [
 
 export default function App() {
   const [currentPageKey, setCurrentPageKey] = useState('dashboard');
-  const { progress, markComplete, markInProgress } = useProgress();
+  const { progress, markComplete, markInProgress, toggleComplete, getStatus } = useProgress();
 
   const currentIndex = useMemo(() => {
     if (currentPageKey === 'dashboard') return -1;
@@ -157,6 +157,8 @@ export default function App() {
         progress={progress}
         markComplete={markComplete}
         markInProgress={markInProgress}
+        toggleComplete={toggleComplete}
+        getStatus={getStatus}
       />
     );
   }

@@ -3,6 +3,71 @@
 // CheatSheetPage.jsx needs no modification — it reads title/desc only.
 
 export const cheatSheetSections = [
+
+  {
+    category: "General Strategy & Complexity",
+    color: "card-yellow",
+    icon: "🧠",
+    items: [
+      // 👇 PASTE THIS NEW OBJECT HERE 👇
+      {
+        title: "Big O Notation & Complexity Tips",
+        desc: "O(1) Constant < O(log n) Logarithmic < O(n) Linear < O(n log n) Linearithmic < O(n²) Quadratic < O(2ⁿ) Exponential < O(n!).",
+        tips: {
+          recognition: {
+            keywords: ["time complexity", "space complexity", "TLE", "Big O"],
+            signals: ["You need to prove your solution will pass the time limit", "You need to choose between two approaches"],
+            notFor: []
+          },
+          tricks: [
+            "O(1) Constant: Array index access, Hash map lookup, Push/Pop from Stack.",
+            "O(log n) Logarithmic: Binary Search, Balanced BST operations, Heap insert/extract.",
+            "O(n) Linear: Array traversal, Linked List traversal, Linear Search.",
+            "O(n log n) Linearithmic: Merge Sort, Quick Sort (average), Heap Sort.",
+            "O(n²) Quadratic: Bubble Sort, Insertion Sort, Nested loops over the same array.",
+            "O(2ⁿ) Exponential: Recursive Fibonacci (naive), Generating all subsets.",
+            "O(n!) Factorial: Generating all permutations, Traveling Salesperson (brute force).",
+            "Drop Constants: O(2n) simplifies to O(n).",
+            "Drop Non-Dominant Terms: O(n² + n) simplifies to O(n²).",
+            "Different Inputs = Different Variables: Loop through A and B separately is O(a + b). Nested is O(a * b).",
+            "Space Complexity counts AUXILIARY space (extra memory), not the input itself.",
+            "Recursion Space: Every recursive call adds a frame to the call stack. n calls = O(n) space."
+          ],
+          optimization: {
+            bottleneck: "Misjudging the complexity of an inner loop can lead to a Time Limit Exceeded (TLE) error.",
+            path: "Count the number of operations relative to the input size N.",
+            why: "Interviewers use Big O to evaluate how your algorithm scales, not how fast your computer is.",
+            tradeoff: "Time-Space Tradeoff: You can make an algorithm faster by using more memory, like using a Hash Map for O(1) lookups instead of an O(n) array scan."
+          },
+          traps: [
+            {
+              wrong: "Assuming a nested loop is always O(n²)",
+              why: "If the inner loop halves its range (like binary search), it's O(n log n). If it runs a constant number of times, it's O(n).",
+              right: "Always look at the rate of change for the inner loop relative to the outer loop.",
+              ex: "`for (int i=0; i<n; i++) { for (int j=0; j<26; j++) }` is O(26n) = O(n)."
+            }
+          ],
+          edgeCases: ["n = 0", "n = Integer.MAX_VALUE", "Multiple nested loops with different sizes (O(m * n))"],
+          java: [
+            "Java does ~10^8 simple operations per second. Treat 10^7 as a safe target for mixed operations.",
+            "`Arrays.sort()` on primitives is O(n log n) (Dual-Pivot Quicksort).",
+            "String concatenation `str += c` in a loop is O(n²). Use `StringBuilder` for O(n)."
+          ],
+          followUps: [
+            { q: "What is the complexity of your solution?", a: "State both Time and Space. E.g., 'Time is O(n log n) due to sorting, Space is O(1) because we sort in-place.'" },
+            { q: "Can you optimize the space?", a: "Yes, if we can sort the array first, we can trade O(n) space for O(n log n) time." }
+          ],
+          recall: [
+            "Drop constants: O(2n) -> O(n)",
+            "Drop non-dominant terms: O(n² + n) -> O(n²)",
+            "A+B vs A*B (different inputs)",
+            "Space = auxiliary memory",
+            "Recursion depth = stack space"
+          ]
+        }
+      }
+    ],
+  },
   {
     category: "General Strategy & Complexity",
     color: "card-yellow",

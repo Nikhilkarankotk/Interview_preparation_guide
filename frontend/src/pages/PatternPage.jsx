@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowRight, CheckCircle, AlertTriangle } from 'lucide-react';
+import { ArrowRight, CheckCircle, AlertTriangle, Info } from 'lucide-react'; // Added Info icon
+import { PREREQUISITES } from '../data/curriculum'; // <-- NEW IMPORT
 
 import { twoPointerOverview, twoPointerSubPatterns } from '../data/TwoPointers';
 import { slidingWindowOverview, slidingWindowSubPatterns } from '../data/SlidingWindow';
@@ -25,54 +26,27 @@ import { sortingOverview, sortingSubPatterns } from '../data/Sorting';
 import { recursionOverview, recursionSubPatterns } from '../data/Recursion';
 import { bitManipulationOverview, bitManipulationSubPatterns } from '../data/BitManipulation';
 import { queueDequeOverview, queueDequeSubPatterns } from '../data/QueueDeque';
-import { arraysOverview, arraysSubPatterns } from '../data/Arrays'; // <-- New Import
+import { arraysOverview, arraysSubPatterns } from '../data/Arrays'; 
 import { stringsOverview, stringsSubPatterns } from '../data/Strings';
-import { advancedDSOverview, advancedDSSubPatterns } from '../data/AdvancedDS'; // <-- New Import
+import { advancedDSOverview, advancedDSSubPatterns } from '../data/AdvancedDS'; 
 
 export default function PatternPage({ patternId, navigateTo, progress }) {
   let overview, subPatterns;
 
   switch (patternId) {
-    case 'two-pointers':
-      overview = twoPointerOverview;
-      subPatterns = twoPointerSubPatterns;
-      break;
-    case 'sliding-window':
-      overview = slidingWindowOverview;
-      subPatterns = slidingWindowSubPatterns;
-      break;
-    case 'fast-slow':
-      overview = fastSlowOverview;
-      subPatterns = fastSlowSubPatterns;
-      break;
-    case 'binary-search':
-      overview = binarySearchOverview;
-      subPatterns = binarySearchSubPatterns;
-      break;
-    case 'hashing':
-      overview = hashingOverview;
-      subPatterns = hashingSubPatterns;
-      break;
-    case 'prefix-sum':
-      overview = prefixSumOverview;
-      subPatterns = prefixSumSubPatterns;
-      break;
-    case 'stack':
-      overview = stackOverview;
-      subPatterns = stackSubPatterns;
-      break;
-    case 'monotonic-stack': 
-      overview = monotonicStackOverview;
-      subPatterns = monotonicStackSubPatterns;
-      break;
-    case 'bfs':
-      overview = bfsOverview; subPatterns = bfsSubPatterns; break;
-    case 'dfs': 
-      overview = dfsOverview; subPatterns = dfsSubPatterns; break;
-    case 'backtracking': 
-      overview = backtrackingOverview; subPatterns = backtrackingSubPatterns; break;  
+    case 'two-pointers': overview = twoPointerOverview; subPatterns = twoPointerSubPatterns; break;
+    case 'sliding-window': overview = slidingWindowOverview; subPatterns = slidingWindowSubPatterns; break;
+    case 'fast-slow': overview = fastSlowOverview; subPatterns = fastSlowSubPatterns; break;
+    case 'binary-search': overview = binarySearchOverview; subPatterns = binarySearchSubPatterns; break;
+    case 'hashing': overview = hashingOverview; subPatterns = hashingSubPatterns; break;
+    case 'prefix-sum': overview = prefixSumOverview; subPatterns = prefixSumSubPatterns; break;
+    case 'stack': overview = stackOverview; subPatterns = stackSubPatterns; break;
+    case 'monotonic-stack': overview = monotonicStackOverview; subPatterns = monotonicStackSubPatterns; break;
+    case 'bfs': overview = bfsOverview; subPatterns = bfsSubPatterns; break;
+    case 'dfs': overview = dfsOverview; subPatterns = dfsSubPatterns; break;
+    case 'backtracking': overview = backtrackingOverview; subPatterns = backtrackingSubPatterns; break;  
     case 'heap': overview = heapOverview; subPatterns = heapSubPatterns; break;
-    case 'greedy': overview = greedyOverview;subPatterns = greedySubPatterns; break;
+    case 'greedy': overview = greedyOverview; subPatterns = greedySubPatterns; break;
     case 'intervals': overview = intervalsOverview; subPatterns = intervalsSubPatterns; break;
     case 'linked-lists': overview = linkedListsOverview; subPatterns = linkedListsSubPatterns; break;
     case 'dynamic-programming': overview = dpOverview; subPatterns = dpSubPatterns; break;
@@ -91,12 +65,30 @@ export default function PatternPage({ patternId, navigateTo, progress }) {
       return <div style={{ padding: '20px', textAlign: 'center' }}>Pattern not found.</div>;
   }
 
+  // Check for prerequisites
+  const prereqs = PREREQUISITES[patternId];
+
   return (
     <div className="pattern-page">
       <header className="page-hero">
         <h1 className="page-title">{overview.title}</h1>
         <p className="page-subtitle">{overview.subtitle}</p>
       </header>
+
+      {/* NEW: Prerequisite Banner */}
+      {prereqs && (
+        <div style={{ 
+          display: 'flex', alignItems: 'center', gap: '8px', 
+          backgroundColor: '#eff6ff', color: '#1e3a8a', 
+          padding: '12px 16px', borderRadius: '8px', marginBottom: '20px',
+          border: '1px solid #bfdbfe'
+        }}>
+          <Info size={18} />
+          <span>
+            <strong>Recommended Prerequisites:</strong> {prereqs.join(', ')}
+          </span>
+        </div>
+      )}
 
       <section className="content-card card-yellow">
         <h2>🎯 Introduction</h2>

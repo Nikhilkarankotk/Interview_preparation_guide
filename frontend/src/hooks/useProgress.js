@@ -21,7 +21,21 @@ export function useProgress() {
     setProgress(prev => (prev[subId] === 'complete' ? prev : { ...prev, [subId]: 'in-progress' }));
   }, []);
 
+  // NEW FUNCTION: Toggles between 'complete' and 'not-started'
+  const toggleComplete = useCallback((subId) => {
+    setProgress(prev => {
+      const newProgress = { ...prev };
+      if (newProgress[subId] === 'complete') {
+        delete newProgress[subId]; // Removes it, reverting to 'not-started'
+      } else {
+        newProgress[subId] = 'complete';
+      }
+      return newProgress;
+    });
+  }, []);
+
   const getStatus = useCallback((subId) => progress[subId] || 'not-started', [progress]);
 
-  return { progress, markComplete, markInProgress, getStatus };
+  // Return the new function here
+  return { progress, markComplete, markInProgress, toggleComplete, getStatus };
 }

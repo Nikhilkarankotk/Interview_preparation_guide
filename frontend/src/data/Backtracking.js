@@ -1,3 +1,5 @@
+import { attachImplementations } from './attachImplementations';
+
 // ============================================================
 // SUBSETS — The Decision Tree (Include/Exclude)
 // ============================================================
@@ -523,7 +525,661 @@ public class CombinationSum {
   ],
 };
 
-export const backtrackingSubPatterns = [subsets, permutations, combinationSum];
+attachImplementations(subsets, {
+  pseudocode: `BACKTRACK(start, path):
+  append a copy of path to result
+  FOR i from start to N - 1:
+    append nums[i] to path
+    BACKTRACK(i + 1, path)
+    remove last item from path`,
+  python: `class Solution:
+  def subsets(self, nums: list[int]) -> list[list[int]]:
+    result = []
+    def backtrack(start, path):
+      result.append(path.copy())
+      for index in range(start, len(nums)):
+        path.append(nums[index])
+        backtrack(index + 1, path)
+        path.pop()
+    backtrack(0, [])
+    return result`,
+  cpp: `#include <vector>
+using namespace std;
+
+class Solution {
+  void backtrack(vector<int>& nums, int start, vector<int>& path, vector<vector<int>>& result) {
+    result.push_back(path);
+    for (int i = start; i < nums.size(); i++) {
+      path.push_back(nums[i]);
+      backtrack(nums, i + 1, path, result);
+      path.pop_back();
+    }
+  }
+public:
+  vector<vector<int>> subsets(vector<int>& nums) {
+    vector<vector<int>> result; vector<int> path;
+    backtrack(nums, 0, path, result);
+    return result;
+  }
+};`,
+});
+
+attachImplementations(permutations, {
+  pseudocode: `BACKTRACK(path, used):
+  IF path contains N elements: append a copy; RETURN
+  FOR each index i:
+    IF used[i]: CONTINUE
+    mark used[i]; append nums[i]
+    BACKTRACK(path, used)
+    remove last item; unmark used[i]`,
+  python: `class Solution:
+  def permute(self, nums: list[int]) -> list[list[int]]:
+    result, path, used = [], [], [False] * len(nums)
+    def backtrack():
+      if len(path) == len(nums):
+        result.append(path.copy())
+        return
+      for index, value in enumerate(nums):
+        if used[index]:
+          continue
+        used[index] = True
+        path.append(value)
+        backtrack()
+        path.pop()
+        used[index] = False
+    backtrack()
+    return result`,
+  cpp: `#include <vector>
+using namespace std;
+
+class Solution {
+  void backtrack(vector<int>& nums, vector<bool>& used, vector<int>& path, vector<vector<int>>& result) {
+    if (path.size() == nums.size()) { result.push_back(path); return; }
+    for (int i = 0; i < nums.size(); i++) {
+      if (used[i]) continue;
+      used[i] = true; path.push_back(nums[i]);
+      backtrack(nums, used, path, result);
+      path.pop_back(); used[i] = false;
+    }
+  }
+public:
+  vector<vector<int>> permute(vector<int>& nums) {
+    vector<vector<int>> result; vector<int> path; vector<bool> used(nums.size(), false);
+    backtrack(nums, used, path, result);
+    return result;
+  }
+};`,
+});
+
+attachImplementations(combinationSum, {
+  pseudocode: `SORT candidates
+BACKTRACK(start, remaining, path):
+  IF remaining == 0: append a copy; RETURN
+  IF remaining < 0: RETURN
+  FOR i from start to N - 1:
+    append candidates[i]
+    BACKTRACK(i, remaining - candidates[i], path)
+    remove last item`,
+  python: `class Solution:
+  def combinationSum(self, candidates: list[int], target: int) -> list[list[int]]:
+    candidates.sort()
+    result, path = [], []
+    def backtrack(start, remaining):
+      if remaining == 0:
+        result.append(path.copy())
+        return
+      for index in range(start, len(candidates)):
+        value = candidates[index]
+        if value > remaining:
+          break
+        path.append(value)
+        backtrack(index, remaining - value)
+        path.pop()
+    backtrack(0, target)
+    return result`,
+  cpp: `#include <vector>
+#include <algorithm>
+using namespace std;
+
+class Solution {
+  void backtrack(vector<int>& candidates, int start, int remain, vector<int>& path, vector<vector<int>>& result) {
+    if (remain == 0) { result.push_back(path); return; }
+    for (int i = start; i < candidates.size() && candidates[i] <= remain; i++) {
+      path.push_back(candidates[i]);
+      backtrack(candidates, i, remain - candidates[i], path, result);
+      path.pop_back();
+    }
+  }
+public:
+  vector<vector<int>> combinationSum(vector<int>& candidates, int target) {
+    sort(candidates.begin(), candidates.end());
+    vector<vector<int>> result; vector<int> path;
+    backtrack(candidates, 0, target, path, result);
+    return result;
+  }
+};`,
+});
+
+export const subsetsWithDuplicates = {
+  id: 'subsets-with-duplicates',
+  patternId: 'backtracking',
+  title: 'Subsets with Duplicates',
+  subtitle: 'Sort, Then Skip Sibling Duplicates',
+  type: 'subsets-with-duplicates',
+  difficulty: 'Medium',
+  coreConcept: {
+    what: 'Generate every distinct subset when the input contains repeated values.',
+    why: 'Sorting groups equal values together. At one recursion depth, choosing the same value again would create a duplicate subset, so skip equal sibling choices.',
+    when: 'The result must contain unique combinations/subsets despite duplicate input values.',
+    properties: ['Sort before recursion.', 'Skip nums[i] == nums[i-1] only when i > start.', 'Do not skip equal values at different recursion depths; both may belong in one subset.', 'Time is O(N*2^N) including output copying.'],
+  },
+  patternRecognition: {
+    clues: ['"Unique subsets" or "Subsets II".', 'Input contains duplicate values but output combinations must be unique.', 'Sibling choices can lead to identical branches.'],
+    inputs: ['Array that may contain duplicates'],
+    constraints: ['Output order is usually unrestricted; sort only to make duplicate handling systematic.'],
+  },
+  steps: [
+    { id: 0, title: 'Sort the Input', explanation: 'Input [1,2,2] becomes [1,2,2]. Sorting places duplicate choices next to each other so the recursion can skip repeated siblings.', state: { array: [1,2,2], path: [], result: [[]], currentIdx: 0, action: 'Start with the empty subset.' } },
+    { id: 1, title: 'Choose the First 2', explanation: 'At the branch after choosing 1, select the first 2 and recurse. The path [1,2] is valid; from this deeper level, the second 2 may be selected to form [1,2,2].', state: { array: [1,2,2], path: [1,2], result: [[],[1],[1,2],[1,2,2]], currentIdx: 1, action: 'Equal values are allowed at a deeper level.' } },
+    { id: 2, title: 'Skip Duplicate Sibling', explanation: 'Back at the same depth, the second 2 would reproduce the subset branch already generated by the first 2. Because i > start and nums[i] == nums[i-1], skip this sibling. Final unique subsets: [], [1], [1,2], [1,2,2], [2], [2,2].', state: { array: [1,2,2], path: [], result: [[],[1],[1,2],[1,2,2],[2],[2,2]], currentIdx: 3, action: 'Skip duplicate sibling; six unique subsets remain.', found: true } },
+  ],
+  pseudocode: `SORT nums
+BACKTRACK(start, path):
+    append a copy of path to result
+    FOR i from start to N - 1:
+        IF i > start AND nums[i] == nums[i - 1]: CONTINUE
+        append nums[i]
+        BACKTRACK(i + 1, path)
+        remove last item`,
+  implementations: {
+    java: `import java.util.*;
+
+class Solution {
+    public List<List<Integer>> subsetsWithDup(int[] nums) {
+        Arrays.sort(nums);
+        List<List<Integer>> result = new ArrayList<>();
+        backtrack(nums, 0, new ArrayList<>(), result);
+        return result;
+    }
+    private void backtrack(int[] nums, int start, List<Integer> path, List<List<Integer>> result) {
+        result.add(new ArrayList<>(path));
+        for (int i = start; i < nums.length; i++) {
+            if (i > start && nums[i] == nums[i - 1]) continue;
+            path.add(nums[i]);
+            backtrack(nums, i + 1, path, result);
+            path.remove(path.size() - 1);
+        }
+    }
+}`,
+    python: `class Solution:
+    def subsetsWithDup(self, nums: list[int]) -> list[list[int]]:
+        nums.sort()
+        result, path = [], []
+        def backtrack(start):
+            result.append(path.copy())
+            for index in range(start, len(nums)):
+                if index > start and nums[index] == nums[index - 1]:
+                    continue
+                path.append(nums[index])
+                backtrack(index + 1)
+                path.pop()
+        backtrack(0)
+        return result`,
+    cpp: `#include <vector>
+#include <algorithm>
+using namespace std;
+
+class Solution {
+    void backtrack(vector<int>& nums, int start, vector<int>& path, vector<vector<int>>& result) {
+        result.push_back(path);
+        for (int i = start; i < nums.size(); i++) {
+            if (i > start && nums[i] == nums[i - 1]) continue;
+            path.push_back(nums[i]);
+            backtrack(nums, i + 1, path, result);
+            path.pop_back();
+        }
+    }
+public:
+    vector<vector<int>> subsetsWithDup(vector<int>& nums) {
+        sort(nums.begin(), nums.end());
+        vector<vector<int>> result; vector<int> path;
+        backtrack(nums, 0, path, result);
+        return result;
+    }
+};`,
+  },
+  javaExplanation: [
+    { line: 'Arrays.sort(nums);', note: 'Adjacent equal values make same-depth duplicate choices detectable.' },
+    { line: 'if (i > start && nums[i] == nums[i - 1]) continue;', note: 'Skip only equal siblings; deeper recursion may still choose repeated copies.' },
+    { line: 'result.add(new ArrayList<>(path));', note: 'Save a snapshot because path is mutated during backtracking.' },
+  ],
+  complexity: { time: 'O(N * 2^N)', space: 'O(N)', aux: 'O(N)', explanation: 'There can be O(2^N) outputs, each copied in O(N); recursion depth is N.' },
+  bruteForce: { time: 'O(N * 2^N)', space: 'O(N * 2^N)', note: 'Generate all index subsets, then deduplicate with a set of value sequences.' },
+  commonMistakes: [
+    { title: 'Skip duplicates at every depth', detail: 'That incorrectly prevents selecting multiple copies, such as [2,2]. Skip only when i > start.' },
+    { title: 'Forget to sort first', detail: 'The adjacent-sibling check depends on equal values being next to each other.' },
+  ],
+  interviewQuestions: [
+    { level: 'Medium', title: 'Subsets II', url: 'https://leetcode.com/problems/subsets-ii/' },
+    { level: 'Medium', title: 'Combination Sum II', url: 'https://leetcode.com/problems/combination-sum-ii/' },
+    { level: 'Medium', title: 'Permutations II', url: 'https://leetcode.com/problems/permutations-ii/' },
+  ],
+  quickRevision: ['Sort input.', 'At one depth skip duplicate siblings.', 'Use i > start, not global dedup.', 'Copy path at each node.'],
+};
+
+export const nQueens = {
+  id: 'n-queens',
+  patternId: 'backtracking',
+  title: 'N-Queens',
+  subtitle: 'Place, Constrain, Backtrack',
+  type: 'n-queens',
+  difficulty: 'Hard',
+  coreConcept: {
+    what: 'Place N queens on an N×N board so no two share a row, column, or diagonal.',
+    why: 'Place one queen per row and track occupied columns and diagonals; a conflict can be rejected immediately instead of exploring the rest of that branch.',
+    when: 'A constraint-satisfaction problem asks for all valid arrangements or one valid configuration.',
+    properties: ['One queen per row makes row conflicts impossible by construction.', 'For cell (r,c), diagonals are identified by r-c and r+c.', 'Backtrack by undoing every set insertion and board placement.', 'Output size can be large; runtime is exponential in N.'],
+  },
+  patternRecognition: {
+    clues: ['Place items under pairwise conflict constraints.', 'Need all valid board configurations.', 'A partial assignment can be pruned as soon as it violates a constraint.'],
+    inputs: ['Board size N'],
+    constraints: ['Return all boards; N=0 behavior depends on problem contract.'],
+  },
+  steps: [
+    { id: 0, title: 'Try the First Row', explanation: 'For N=4, place a queen in row 0, column 0. Columns and diagonals are now occupied; recurse to row 1.', state: { array: [0,1,2,3], path: [0], result: [], currentIdx: 1, action: 'Place Q at (0,0).' } },
+    { id: 1, title: 'Prune Conflicts', explanation: 'In row 1, columns 0 and 1 conflict with the queen at (0,0), so they are skipped. Column 2 is safe; place a queen and continue. Dead ends unwind by removing the queen and releasing its column/diagonals.', state: { array: [0,1,2,3], path: [0,2], result: [], currentIdx: 2, action: 'Skip attacked cells; place at (1,2).' } },
+    { id: 2, title: 'Record a Complete Board', explanation: 'A complete branch produces a board such as [".Q..","...Q","Q...","..Q."]. Save a copy, then backtrack to find the other solution ["..Q.","Q...","...Q",".Q.."].', state: { array: [0,1,2,3], path: [], result: [['.Q..','...Q','Q...','..Q.'],['..Q.','Q...','...Q','.Q..']], currentIdx: 4, action: 'Two valid arrangements for N=4.', found: true } },
+  ],
+  pseudocode: `PLACE(row):
+    IF row == N: save board; RETURN
+    FOR col from 0 to N - 1:
+        IF col or either diagonal is occupied: CONTINUE
+        mark column and diagonals; place queen
+        PLACE(row + 1)
+        remove queen; unmark column and diagonals`,
+  implementations: {
+    java: `import java.util.*;
+
+class Solution {
+    public List<List<String>> solveNQueens(int n) {
+        List<List<String>> result = new ArrayList<>();
+        char[][] board = new char[n][n];
+        for (char[] row : board) Arrays.fill(row, '.');
+        boolean[] columns = new boolean[n];
+        boolean[] down = new boolean[2 * n - 1];
+        boolean[] up = new boolean[2 * n - 1];
+        place(0, n, board, columns, down, up, result);
+        return result;
+    }
+    private void place(int row, int n, char[][] board, boolean[] columns, boolean[] down, boolean[] up, List<List<String>> result) {
+        if (row == n) {
+            List<String> solution = new ArrayList<>();
+            for (char[] line : board) solution.add(new String(line));
+            result.add(solution); return;
+        }
+        for (int col = 0; col < n; col++) {
+            int d = row - col + n - 1, u = row + col;
+            if (columns[col] || down[d] || up[u]) continue;
+            columns[col] = down[d] = up[u] = true; board[row][col] = 'Q';
+            place(row + 1, n, board, columns, down, up, result);
+            board[row][col] = '.'; columns[col] = down[d] = up[u] = false;
+        }
+    }
+}`,
+    python: `class Solution:
+    def solveNQueens(self, n: int) -> list[list[str]]:
+        result, board = [], [['.'] * n for _ in range(n)]
+        columns, down, up = set(), set(), set()
+        def place(row):
+            if row == n:
+                result.append([''.join(line) for line in board])
+                return
+            for col in range(n):
+                diagonal_down, diagonal_up = row - col, row + col
+                if col in columns or diagonal_down in down or diagonal_up in up:
+                    continue
+                columns.add(col); down.add(diagonal_down); up.add(diagonal_up)
+                board[row][col] = 'Q'
+                place(row + 1)
+                board[row][col] = '.'
+                columns.remove(col); down.remove(diagonal_down); up.remove(diagonal_up)
+        place(0)
+        return result`,
+    cpp: `#include <vector>
+#include <string>
+using namespace std;
+
+class Solution {
+    void place(int row, int n, vector<string>& board, vector<bool>& columns,
+               vector<bool>& down, vector<bool>& up, vector<vector<string>>& result) {
+        if (row == n) { result.push_back(board); return; }
+        for (int col = 0; col < n; col++) {
+            int d = row - col + n - 1, u = row + col;
+            if (columns[col] || down[d] || up[u]) continue;
+            columns[col] = down[d] = up[u] = true; board[row][col] = 'Q';
+            place(row + 1, n, board, columns, down, up, result);
+            board[row][col] = '.'; columns[col] = down[d] = up[u] = false;
+        }
+    }
+public:
+    vector<vector<string>> solveNQueens(int n) {
+        vector<vector<string>> result; vector<string> board(n, string(n, '.'));
+        vector<bool> columns(n, false), down(2 * n - 1, false), up(2 * n - 1, false);
+        place(0, n, board, columns, down, up, result);
+        return result;
+    }
+};`,
+  },
+  javaExplanation: [
+    { line: 'int d = row - col + n - 1, u = row + col;', note: 'Cells on the same diagonal share one of these two indices.' },
+    { line: 'if (columns[col] || down[d] || up[u]) continue;', note: 'Reject an attacked square before recursing.' },
+    { line: 'columns[col] = down[d] = up[u] = false;', note: 'Undo the placement state after returning from the branch.' },
+  ],
+  complexity: { time: 'O(N!) worst case', space: 'O(N^2) including board/output; O(N) auxiliary', aux: 'O(N)', explanation: 'One queen per row reduces choices, but the number of valid partial arrangements is still exponential.' },
+  bruteForce: { time: 'O(N^N)', space: 'O(N^2)', note: 'Try every column choice for every row and validate conflicts only at complete boards.' },
+  commonMistakes: [
+    { title: 'Check only columns', detail: 'Both diagonals also conflict; index them with row-col and row+col.' },
+    { title: 'Forget to undo a constraint', detail: 'A stale column or diagonal mark incorrectly prunes later branches.' },
+    { title: 'Store a mutable board reference', detail: 'Copy rows when adding a solution because the board is reused during backtracking.' },
+  ],
+  interviewQuestions: [
+    { level: 'Hard', title: 'N-Queens', url: 'https://leetcode.com/problems/n-queens/' },
+    { level: 'Hard', title: 'N-Queens II', url: 'https://leetcode.com/problems/n-queens-ii/' },
+  ],
+  quickRevision: ['One queen per row.', 'Track columns and two diagonal IDs.', 'Place, recurse, undo.', 'Copy complete boards.'],
+};
+
+// ============================================================
+// SUDOKU SOLVER — Constraint-Pruned Backtracking
+// ============================================================
+export const sudokuSolver = {
+  id: 'sudoku-solver',
+  patternId: 'backtracking',
+  title: 'Sudoku Solver',
+  subtitle: 'Constraint-Pruned Backtracking',
+  type: 'sudoku-solver',
+  difficulty: 'Hard',
+
+  coreConcept: {
+    what: 'Fill every empty cell of a 9×9 Sudoku board with digits 1–9 so that each digit appears exactly once in every row, column, and 3×3 box.',
+    why: 'Three sets (rows, cols, boxes) make constraint checking O(1). Whenever we place a digit we update all three; on backtrack we remove it. This prunes invalid branches before recursing, making the search dramatically faster than pure brute-force.',
+    when: 'Constraint-satisfaction puzzles where a placement must satisfy multiple independent constraints simultaneously.',
+    properties: [
+      'Three sets of size 9: rows[r], cols[c], boxes[(r//3)*3 + c//3].',
+      'Pre-populate sets with the given clues before solving.',
+      'Try digits 1–9 for each empty cell; skip if any set already contains that digit.',
+      'Backtrack by removing from all three sets and resetting the cell to empty.',
+    ],
+  },
+
+  patternRecognition: {
+    clues: [
+      '"Solve a Sudoku" or "fill the board".',
+      'Each element must be unique in its row, column, and sub-grid.',
+      'The problem guarantees exactly one valid solution.',
+    ],
+    inputs: ['9×9 char board; \'.\' marks empty cells, \'1\'–\'9\' are pre-filled clues'],
+    constraints: ['Exactly one solution exists (per LeetCode 37 contract).'],
+  },
+
+  steps: [
+    {
+      id: 0,
+      title: 'Pre-populate Constraint Sets',
+      explanation: 'Before trying any empty cell, scan the board and add every given digit to its row set, column set, and box set. This turns all future constraint checks into O(1) set lookups.',
+      state: { board: 'initial 9×9 board', action: 'Build rows[9], cols[9], boxes[9] from given clues.' },
+    },
+    {
+      id: 1,
+      title: 'Find the Next Empty Cell',
+      explanation: 'Scan row by row, left to right, for the first \'.\'. If none exists, the board is solved — return true.',
+      state: { board: 'partial board', action: 'Locate first empty cell (r, c).' },
+    },
+    {
+      id: 2,
+      title: 'Try Each Digit 1–9',
+      explanation: 'For the empty cell (r, c), try digit d from \'1\' to \'9\'. Compute boxIndex = (r//3)*3 + (c//3). If d is absent from rows[r], cols[c], and boxes[boxIndex], place d and add it to all three sets.',
+      state: { board: 'partial board', action: 'If d not in rows[r] ∪ cols[c] ∪ boxes[box]: place d, recurse.' },
+    },
+    {
+      id: 3,
+      title: 'Recurse and Backtrack',
+      explanation: 'After placing d, recurse to solve the remaining empty cells. If the recursive call returns true, propagate true upward. Otherwise, remove d from the board and from all three constraint sets (backtrack), then try the next digit.',
+      state: { board: 'partial board', action: 'On failure: board[r][c]=\'.\', remove d from sets, try next d.' },
+    },
+    {
+      id: 4,
+      title: 'Exhausted All Digits',
+      explanation: 'If none of the nine digits leads to a solution, return false to trigger backtracking at the caller. For a valid Sudoku puzzle this branch is never reached at the root.',
+      state: { board: 'partial board', action: 'No digit worked → return false (backtrack up).', found: true },
+    },
+  ],
+
+  pseudocode: `BUILD rows[9], cols[9], boxes[9] from given digits
+SOLVE():
+  FOR each cell (r, c) in row-major order:
+    IF board[r][c] != '.': CONTINUE
+    box ← (r // 3) * 3 + c // 3
+    FOR digit d from '1' to '9':
+      IF d IN rows[r] OR cols[c] OR boxes[box]: CONTINUE
+      place d; add d to rows[r], cols[c], boxes[box]
+      IF SOLVE(): RETURN true
+      remove d from board and all three sets
+    RETURN false          // no digit worked → backtrack
+  RETURN true             // no empty cell found → solved`,
+
+  implementations: {
+    python: `class Solution:
+    def solveSudoku(self, board: list[list[str]]) -> None:
+        rows  = [set() for _ in range(9)]
+        cols  = [set() for _ in range(9)]
+        boxes = [set() for _ in range(9)]
+
+        # Pre-populate constraint sets
+        for r in range(9):
+            for c in range(9):
+                digit = board[r][c]
+                if digit != '.':
+                    box = (r // 3) * 3 + (c // 3)
+                    rows[r].add(digit)
+                    cols[c].add(digit)
+                    boxes[box].add(digit)
+
+        def solve() -> bool:
+            for r in range(9):
+                for c in range(9):
+                    if board[r][c] != '.':
+                        continue
+                    box = (r // 3) * 3 + (c // 3)
+                    for digit in '123456789':
+                        if digit in rows[r] or digit in cols[c] or digit in boxes[box]:
+                            continue
+                        # Place
+                        board[r][c] = digit
+                        rows[r].add(digit); cols[c].add(digit); boxes[box].add(digit)
+                        if solve():
+                            return True
+                        # Backtrack
+                        board[r][c] = '.'
+                        rows[r].remove(digit); cols[c].remove(digit); boxes[box].remove(digit)
+                    return False   # no digit worked for this cell
+            return True            # all cells filled
+
+        solve()`,
+    cpp: `#include <vector>
+#include <unordered_set>
+using namespace std;
+
+class Solution {
+    unordered_set<char> rows[9], cols[9], boxes[9];
+
+    bool solve(vector<vector<char>>& board) {
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                if (board[r][c] != '.') continue;
+                int box = (r / 3) * 3 + (c / 3);
+                for (char d = '1'; d <= '9'; d++) {
+                    if (rows[r].count(d) || cols[c].count(d) || boxes[box].count(d))
+                        continue;
+                    board[r][c] = d;
+                    rows[r].insert(d); cols[c].insert(d); boxes[box].insert(d);
+                    if (solve(board)) return true;
+                    board[r][c] = '.';
+                    rows[r].erase(d); cols[c].erase(d); boxes[box].erase(d);
+                }
+                return false;
+            }
+        }
+        return true;
+    }
+public:
+    void solveSudoku(vector<vector<char>>& board) {
+        for (int r = 0; r < 9; r++)
+            for (int c = 0; c < 9; c++)
+                if (board[r][c] != '.') {
+                    int box = (r / 3) * 3 + (c / 3);
+                    rows[r].insert(board[r][c]);
+                    cols[c].insert(board[r][c]);
+                    boxes[box].insert(board[r][c]);
+                }
+        solve(board);
+    }
+};`,
+    java: `import java.util.*;
+
+class Solution {
+    private final Set<Character>[] rows  = new HashSet[9];
+    private final Set<Character>[] cols  = new HashSet[9];
+    private final Set<Character>[] boxes = new HashSet[9];
+
+    public void solveSudoku(char[][] board) {
+        for (int i = 0; i < 9; i++) {
+            rows[i]  = new HashSet<>();
+            cols[i]  = new HashSet<>();
+            boxes[i] = new HashSet<>();
+        }
+        // Pre-populate constraint sets
+        for (int r = 0; r < 9; r++)
+            for (int c = 0; c < 9; c++)
+                if (board[r][c] != '.') {
+                    char d = board[r][c];
+                    int box = (r / 3) * 3 + (c / 3);
+                    rows[r].add(d); cols[c].add(d); boxes[box].add(d);
+                }
+        solve(board);
+    }
+
+    private boolean solve(char[][] board) {
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                if (board[r][c] != '.') continue;
+                int box = (r / 3) * 3 + (c / 3);
+                for (char d = '1'; d <= '9'; d++) {
+                    if (rows[r].contains(d) || cols[c].contains(d) || boxes[box].contains(d))
+                        continue;
+                    board[r][c] = d;
+                    rows[r].add(d); cols[c].add(d); boxes[box].add(d);
+                    if (solve(board)) return true;
+                    board[r][c] = '.';
+                    rows[r].remove(d); cols[c].remove(d); boxes[box].remove(d);
+                }
+                return false;   // no digit worked → backtrack
+            }
+        }
+        return true;            // no empty cell found → solved
+    }
+}`,
+  },
+
+  javaCode: `import java.util.*;
+
+class Solution {
+    private final Set<Character>[] rows  = new HashSet[9];
+    private final Set<Character>[] cols  = new HashSet[9];
+    private final Set<Character>[] boxes = new HashSet[9];
+
+    public void solveSudoku(char[][] board) {
+        for (int i = 0; i < 9; i++) {
+            rows[i]  = new HashSet<>();
+            cols[i]  = new HashSet<>();
+            boxes[i] = new HashSet<>();
+        }
+        for (int r = 0; r < 9; r++)
+            for (int c = 0; c < 9; c++)
+                if (board[r][c] != '.') {
+                    char d = board[r][c];
+                    int box = (r / 3) * 3 + (c / 3);
+                    rows[r].add(d); cols[c].add(d); boxes[box].add(d);
+                }
+        solve(board);
+    }
+
+    private boolean solve(char[][] board) {
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                if (board[r][c] != '.') continue;
+                int box = (r / 3) * 3 + (c / 3);
+                for (char d = '1'; d <= '9'; d++) {
+                    if (rows[r].contains(d) || cols[c].contains(d) || boxes[box].contains(d))
+                        continue;
+                    board[r][c] = d;
+                    rows[r].add(d); cols[c].add(d); boxes[box].add(d);
+                    if (solve(board)) return true;
+                    board[r][c] = '.';
+                    rows[r].remove(d); cols[c].remove(d); boxes[box].remove(d);
+                }
+                return false;
+            }
+        }
+        return true;
+    }
+}`,
+
+  javaExplanation: [
+    { line: 'private final Set<Character>[] rows/cols/boxes', note: 'O(1) containment checks replace O(N) board scans for each digit candidate.' },
+    { line: 'int box = (r / 3) * 3 + (c / 3);', note: 'Maps the 9 non-overlapping 3×3 sub-grids to indices 0–8.' },
+    { line: 'if (rows[r].contains(d) || ...)', note: 'Prune immediately: skip a digit that would violate any of the three constraints.' },
+    { line: 'if (solve(board)) return true;', note: 'Propagate success upward; short-circuit as soon as the board is complete.' },
+    { line: 'board[r][c] = \'.\'; rows[r].remove(d); ...', note: 'Full backtrack: undo the board change and remove from all three constraint sets.' },
+  ],
+
+  complexity: {
+    time: 'O(9^E) worst case where E = number of empty cells',
+    space: 'O(E)',
+    aux: 'O(1) board-fixed (3 sets of 9 each)',
+    explanation: 'The constraint sets prune the vast majority of branches; practical runtime on valid 9×9 puzzles is near-instant. Worst-case is still exponential but heavily bounded by the 9-digit alphabet and three simultaneous constraints.',
+  },
+
+  bruteForce: {
+    time: 'O(9^81)',
+    space: 'O(81)',
+    note: 'Without constraint tracking, every empty cell is retried by scanning the row, column, and box on every call — O(27) per digit check instead of O(1).',
+  },
+
+  commonMistakes: [
+    { title: 'Forgetting to pre-populate the constraint sets', detail: 'If you only add to sets during the solve phase, the given clues are invisible to the checker and invalid placements will be accepted.' },
+    { title: 'Wrong box index formula', detail: 'The correct formula is (row/3)*3 + (col/3). Using row*3+col or similar gives overlapping indices.' },
+    { title: 'Not backtracking all three sets', detail: 'Removing the digit from the board but forgetting to remove from rows, cols, or boxes leaves a stale constraint that blocks valid future placements.' },
+    { title: 'Returning false after the loops instead of inside', detail: 'The `return false` must be inside the outer loops (after trying all 9 digits for one cell) so the function correctly backtracks at the first unsolvable cell rather than declaring failure only after visiting all cells.' },
+  ],
+
+  interviewQuestions: [
+    { level: 'Hard', title: 'Sudoku Solver', url: 'https://leetcode.com/problems/sudoku-solver/' },
+    { level: 'Medium', title: 'Valid Sudoku', url: 'https://leetcode.com/problems/valid-sudoku/' },
+    { level: 'Hard', title: 'N-Queens', url: 'https://leetcode.com/problems/n-queens/' },
+  ],
+
+  quickRevision: [
+    'Pre-populate rows/cols/boxes sets from clues.',
+    'Find first empty cell; try digits 1–9.',
+    'Skip if digit is in row, col, or box set.',
+    'Place digit + update 3 sets + recurse.',
+    'On failure: reset cell, remove from 3 sets.',
+    'Return true when no empty cell remains.',
+  ],
+};
+
+export const backtrackingSubPatterns = [subsets, subsetsWithDuplicates, permutations, combinationSum, nQueens, sudokuSolver];
 
 export const backtrackingOverview = {
   id: 'backtracking',

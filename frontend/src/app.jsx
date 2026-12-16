@@ -17,6 +17,7 @@ import { stackSubPatterns } from './data/Stack';
 import { monotonicStackSubPatterns } from './data/MonotonicStack';
 import { bfsSubPatterns } from './data/Bfs';
 import { dfsSubPatterns } from './data/Dfs';
+import { treesSubPatterns } from './data/Trees';
 import { backtrackingSubPatterns } from './data/Backtracking';
 import { heapSubPatterns } from './data/Heap';
 import { greedySubPatterns } from './data/Greedy';
@@ -34,6 +35,8 @@ import { queueDequeSubPatterns } from './data/QueueDeque';
 import { arraysSubPatterns } from './data/Arrays';
 import { stringsSubPatterns } from './data/Strings';
 import { advancedDSSubPatterns } from './data/AdvancedDS'; // <-- New Import
+import { mathGeometrySubPatterns } from './data/MathGeometry';
+import { advancedGraphSubPatterns } from './data/AdvancedGraphs';
 
 const PAGE_SEQUENCE = [
   { key: 'cheat-sheet', type: 'custom', label: 'Cheat Sheet' }, // <-- New Route
@@ -67,6 +70,9 @@ const PAGE_SEQUENCE = [
   { key: 'dfs', type: 'pattern', label: 'DFS Overview', pattern: 'dfs' },
   ...dfsSubPatterns.map(sp => ({ key: sp.id, type: 'sub-pattern', label: sp.title, data: sp })),
 
+  { key: 'trees', type: 'pattern', label: 'Trees Overview', pattern: 'trees' },
+  ...treesSubPatterns.map(sp => ({ key: sp.id, type: 'sub-pattern', label: sp.title, data: sp })),
+
   { key: 'backtracking', type: 'pattern', label: 'Backtracking Overview', pattern: 'backtracking' },
   ...backtrackingSubPatterns.map(sp => ({ key: sp.id, type: 'sub-pattern', label: sp.title, data: sp })),
 
@@ -87,6 +93,9 @@ const PAGE_SEQUENCE = [
 
   { key: 'graphs', type: 'pattern', label: 'Graphs Overview', pattern: 'graphs' },
   ...graphSubPatterns.map(sp => ({ key: sp.id, type: 'sub-pattern', label: sp.title, data: sp })),
+
+  { key: 'advanced-graphs', type: 'pattern', label: 'Advanced Graphs Overview', pattern: 'advanced-graphs' },
+  ...advancedGraphSubPatterns.map(sp => ({ key: sp.id, type: 'sub-pattern', label: sp.title, data: sp })),
 
   { key: 'topological-sort', type: 'pattern', label: 'Topological Sort Overview', pattern: 'topological-sort' },
   ...topologicalSortSubPatterns.map(sp => ({ key: sp.id, type: 'sub-pattern', label: sp.title, data: sp })),
@@ -116,8 +125,17 @@ const PAGE_SEQUENCE = [
   ...stringsSubPatterns.map(sp => ({ key: sp.id, type: 'sub-pattern', label: sp.title, data: sp })),
 
   { key: 'advanced-ds', type: 'pattern', label: 'Advanced Data Structures Overview', pattern: 'advanced-ds' },
-  ...advancedDSSubPatterns.map(sp => ({ key: sp.id, type: 'sub-pattern', label: sp.title, data: sp }))
+  ...advancedDSSubPatterns.map(sp => ({ key: sp.id, type: 'sub-pattern', label: sp.title, data: sp })),
+
+  { key: 'math-geometry', type: 'pattern', label: 'Math & Geometry Overview', pattern: 'math-geometry' },
+  ...mathGeometrySubPatterns.map(sp => ({ key: sp.id, type: 'sub-pattern', label: sp.title, data: sp }))
 ];
+
+PAGE_SEQUENCE.forEach(entry => {
+  if (entry.type === 'sub-pattern') {
+    entry.key = `${entry.data.patternId}:${entry.data.id}`;
+  }
+});
 
 export default function App() {
   const [currentPageKey, setCurrentPageKey] = useState('dashboard');

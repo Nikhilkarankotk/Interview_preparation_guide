@@ -1,3 +1,5 @@
+import { attachImplementations } from './attachImplementations';
+
 // ============================================================
 // OPTIMIZED UNION FIND — Path Compression & Union by Rank
 // ============================================================
@@ -378,6 +380,135 @@ export const numberOfProvinces = {
     'Decrement components on success.',
   ],
 };
+
+attachImplementations(unionFindOptimized, {
+  pseudocode: `FIND(x):
+  IF parent[x] != x: parent[x] ← FIND(parent[x])
+  RETURN parent[x]
+UNION(x, y):
+  find roots; if equal return false
+  attach lower-rank root under higher-rank root
+  if ranks equal, increment surviving rank
+  RETURN true`,
+  python: `class UnionFind:
+  def __init__(self, size: int):
+    self.parent = list(range(size))
+    self.rank = [0] * size
+  def find(self, node: int) -> int:
+    if self.parent[node] != node:
+      self.parent[node] = self.find(self.parent[node])
+    return self.parent[node]
+  def union(self, first: int, second: int) -> bool:
+    root_a, root_b = self.find(first), self.find(second)
+    if root_a == root_b:
+      return False
+    if self.rank[root_a] < self.rank[root_b]:
+      root_a, root_b = root_b, root_a
+    self.parent[root_b] = root_a
+    if self.rank[root_a] == self.rank[root_b]:
+      self.rank[root_a] += 1
+    return True`,
+  cpp: `#include <algorithm>
+#include <vector>
+using namespace std;
+
+class UnionFind {
+  vector<int> parent, rank;
+public:
+  UnionFind(int size) : parent(size), rank(size, 0) {
+    for (int i = 0; i < size; i++) parent[i] = i;
+  }
+  int find(int node) { return parent[node] == node ? node : parent[node] = find(parent[node]); }
+  bool unite(int a, int b) {
+    a = find(a); b = find(b);
+    if (a == b) return false;
+    if (rank[a] < rank[b]) swap(a, b);
+    parent[b] = a;
+    if (rank[a] == rank[b]) rank[a]++;
+    return true;
+  }
+};`,
+});
+
+attachImplementations(redundantConnection, {
+  pseudocode: `initialize Union-Find for labels 1..N
+FOR each edge (u, v):
+  IF FIND(u) == FIND(v): RETURN edge
+  UNION(u, v)
+RETURN empty`,
+  python: `class Solution:
+  def findRedundantConnection(self, edges: list[list[int]]) -> list[int]:
+    parent = list(range(len(edges) + 1))
+    def find(node):
+      if parent[node] != node:
+        parent[node] = find(parent[node])
+      return parent[node]
+    for left, right in edges:
+      root_left, root_right = find(left), find(right)
+      if root_left == root_right:
+        return [left, right]
+      parent[root_right] = root_left
+    return []`,
+  cpp: `#include <vector>
+using namespace std;
+
+class Solution {
+  int find(vector<int>& parent, int node) { return parent[node] == node ? node : parent[node] = find(parent, parent[node]); }
+public:
+  vector<int> findRedundantConnection(vector<vector<int>>& edges) {
+    vector<int> parent(edges.size() + 1);
+    for (int i = 0; i < parent.size(); i++) parent[i] = i;
+    for (auto& edge : edges) {
+      int a = find(parent, edge[0]), b = find(parent, edge[1]);
+      if (a == b) return edge;
+      parent[b] = a;
+    }
+    return {};
+  }
+};`,
+});
+
+attachImplementations(numberOfProvinces, {
+  pseudocode: `parent[i] ← i for every city; components ← N
+FOR i from 0 to N - 1:
+  FOR j from i + 1 to N - 1:
+    IF connected[i][j] == 1 AND UNION(i, j) succeeds: components--
+RETURN components`,
+  python: `class Solution:
+  def findCircleNum(self, isConnected: list[list[int]]) -> int:
+    n = len(isConnected)
+    parent = list(range(n))
+    def find(node):
+      if parent[node] != node:
+        parent[node] = find(parent[node])
+      return parent[node]
+    components = n
+    for row in range(n):
+      for col in range(row + 1, n):
+        if isConnected[row][col]:
+          root_a, root_b = find(row), find(col)
+          if root_a != root_b:
+            parent[root_b] = root_a
+            components -= 1
+    return components`,
+  cpp: `#include <vector>
+using namespace std;
+
+class Solution {
+  int find(vector<int>& parent, int node) { return parent[node] == node ? node : parent[node] = find(parent, parent[node]); }
+public:
+  int findCircleNum(vector<vector<int>>& connected) {
+    int n = connected.size(), components = n;
+    vector<int> parent(n);
+    for (int i = 0; i < n; i++) parent[i] = i;
+    for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) if (connected[i][j]) {
+      int a = find(parent, i), b = find(parent, j);
+      if (a != b) { parent[b] = a; components--; }
+    }
+    return components;
+  }
+};`,
+});
 
 export const unionFindSubPatterns = [unionFindOptimized, redundantConnection, numberOfProvinces];
 

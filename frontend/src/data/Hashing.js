@@ -60,6 +60,54 @@ export const complementLookup = {
     },
   ],
 
+  pseudocode: `seen ← empty map
+FOR each index i in nums:
+    complement ← target - nums[i]
+    IF complement exists in seen:
+        RETURN [seen[complement], i]
+    seen[nums[i]] ← i
+RETURN [-1, -1]`,
+
+  implementations: {
+    python: `def two_sum(nums: list[int], target: int) -> list[int]:
+    seen = {}
+    for index, value in enumerate(nums):
+        complement = target - value
+        if complement in seen:
+            return [seen[complement], index]
+        seen[value] = index
+    return [-1, -1]`,
+    cpp: `#include <vector>
+#include <unordered_map>
+using namespace std;
+
+vector<int> twoSum(const vector<int>& nums, int target) {
+    unordered_map<int, int> seen;
+    for (int i = 0; i < nums.size(); i++) {
+        int complement = target - nums[i];
+        auto match = seen.find(complement);
+        if (match != seen.end()) return {match->second, i};
+        seen[nums[i]] = i;
+    }
+    return {-1, -1};
+}`,
+    java: `import java.util.*;
+
+public class TwoSum {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        for (int i = 0; i < nums.length; i++) {
+            int complement = target - nums[i];
+            if (seen.containsKey(complement)) {
+                return new int[]{seen.get(complement), i};
+            }
+            seen.put(nums[i], i);
+        }
+        return new int[]{-1, -1};
+    }
+}`,
+  },
+
   javaCode: `import java.util.*;
 
 public class TwoSum {
@@ -192,6 +240,60 @@ export const frequencyMap = {
     },
   ],
 
+  pseudocode: `IF length(first) != length(second):
+    RETURN false
+
+counts ← array of 26 zeros
+FOR i ← 0 TO length(first) - 1:
+    counts[first[i] - 'a'] ← counts[first[i] - 'a'] + 1
+    counts[second[i] - 'a'] ← counts[second[i] - 'a'] - 1
+
+RETURN every value in counts is zero`,
+
+  implementations: {
+    python: `def is_anagram(first: str, second: str) -> bool:
+    if len(first) != len(second):
+        return False
+
+    counts = [0] * 26
+    for left, right in zip(first, second):
+        counts[ord(left) - ord('a')] += 1
+        counts[ord(right) - ord('a')] -= 1
+    return all(count == 0 for count in counts)`,
+    cpp: `#include <string>
+#include <array>
+using namespace std;
+
+bool isAnagram(const string& first, const string& second) {
+    if (first.size() != second.size()) return false;
+
+    array<int, 26> counts{};
+    for (int i = 0; i < first.size(); i++) {
+        counts[first[i] - 'a']++;
+        counts[second[i] - 'a']--;
+    }
+    for (int count : counts) {
+        if (count != 0) return false;
+    }
+    return true;
+}`,
+    java: `public class ValidAnagram {
+    public boolean isAnagram(String s, String t) {
+        if (s.length() != t.length()) return false;
+
+        int[] count = new int[26]; // for lowercase English letters
+        for (int i = 0; i < s.length(); i++) {
+            count[s.charAt(i) - 'a']++;
+            count[t.charAt(i) - 'a']--;
+        }
+        for (int c : count) {
+            if (c != 0) return false;
+        }
+        return true;
+    }
+}`,
+  },
+
   javaCode: `public class ValidAnagram {
     public boolean isAnagram(String s, String t) {
         if (s.length() != t.length()) return false;
@@ -246,7 +348,192 @@ export const frequencyMap = {
     'All zeros means anagram.',
   ],
 };
-export const hashingSubPatterns = [complementLookup, frequencyMap];
+// ============================================================
+// GROUPED ANAGRAMS — LeetCode 49
+// ============================================================
+export const groupedAnagrams = {
+  id: 'grouped-anagrams',
+  patternId: 'hashing',
+  title: 'Grouped Anagrams',
+  subtitle: 'Sort-key HashMap grouping',
+  type: 'grouped-anagrams',
+  difficulty: 'Medium',
+
+  coreConcept: {
+    what: 'Group an array of strings so that all anagrams of each other end up in the same bucket.',
+    why: 'Sorting a word produces a canonical key that is identical for every permutation of the same letters. Using this sorted string as a HashMap key lets us group all anagrams in O(N · K log K) time, where K is the maximum word length.',
+    when: 'Grouping, bucketing, or clustering strings by their letter composition.',
+    properties: [
+      'Sorted string → canonical anagram key.',
+      'HashMap maps key → list of original words.',
+      'O(N · K log K) time, O(N · K) space.',
+    ],
+  },
+
+  patternRecognition: {
+    clues: [
+      '"Group words that are anagrams of each other".',
+      '"Cluster strings by same letters".',
+      '"Return list of lists / buckets of anagrams".',
+    ],
+    inputs: ['Array of strings'],
+    constraints: ['O(N · K log K) time', 'O(N · K) space'],
+  },
+
+  steps: [
+    {
+      id: 0,
+      title: 'Setup — strs = ["eat","tea","tan","ate","nat","bat"]',
+      explanation: 'Input: ["eat","tea","tan","ate","nat","bat"].\nGoal: return [["bat"],["nat","tan"],["ate","eat","tea"]] (order within groups and order of groups may vary).\n\nStrategy: for each word, sort its characters to get a canonical key. All anagrams share the same sorted form. Store each word in a HashMap under its key.',
+      state: { words: ['eat','tea','tan','ate','nat','bat'], map: {}, currentIdx: 0, action: 'Init empty map.' },
+    },
+    {
+      id: 1,
+      title: '"eat" → key "aet"',
+      explanation: 'Sort "eat" alphabetically: e-a-t → "aet".\nmap["aet"] does not exist yet → create it with ["eat"].\n\nmap = { "aet": ["eat"] }',
+      state: { words: ['eat','tea','tan','ate','nat','bat'], map: { aet: ['eat'] }, currentIdx: 1, action: 'eat → key aet.' },
+    },
+    {
+      id: 2,
+      title: '"tea" → key "aet"',
+      explanation: 'Sort "tea": e-a-t → "aet". Key "aet" already exists → append "tea".\n\nmap = { "aet": ["eat","tea"] }',
+      state: { words: ['eat','tea','tan','ate','nat','bat'], map: { aet: ['eat','tea'] }, currentIdx: 2, action: 'tea → key aet (same group).' },
+    },
+    {
+      id: 3,
+      title: '"tan" → key "ant"',
+      explanation: 'Sort "tan": a-n-t → "ant". New key → create bucket.\n\nmap = { "aet": ["eat","tea"], "ant": ["tan"] }',
+      state: { words: ['eat','tea','tan','ate','nat','bat'], map: { aet: ['eat','tea'], ant: ['tan'] }, currentIdx: 3, action: 'tan → key ant.' },
+    },
+    {
+      id: 4,
+      title: '"ate" → key "aet"',
+      explanation: 'Sort "ate": a-e-t → "aet". Appended to existing bucket.\n\nmap = { "aet": ["eat","tea","ate"], "ant": ["tan"] }',
+      state: { words: ['eat','tea','tan','ate','nat','bat'], map: { aet: ['eat','tea','ate'], ant: ['tan'] }, currentIdx: 4, action: 'ate → key aet.' },
+    },
+    {
+      id: 5,
+      title: '"nat" → key "ant"  |  "bat" → key "abt"',
+      explanation: '"nat" sorts to "ant" → appended to that bucket.\n"bat" sorts to "abt" → new bucket created.\n\nFinal map = { "aet": ["eat","tea","ate"], "ant": ["tan","nat"], "abt": ["bat"] }',
+      state: { words: ['eat','tea','tan','ate','nat','bat'], map: { aet: ['eat','tea','ate'], ant: ['tan','nat'], abt: ['bat'] }, currentIdx: 6, action: 'All words processed.', found: true },
+    },
+    {
+      id: 6,
+      title: 'Return map values',
+      explanation: 'Collect all values from the HashMap into a list of lists.\n\nResult: [["eat","tea","ate"],["tan","nat"],["bat"]]',
+      state: { words: ['eat','tea','tan','ate','nat','bat'], map: { aet: ['eat','tea','ate'], ant: ['tan','nat'], abt: ['bat'] }, currentIdx: 6, action: 'Return values as list of lists.', found: true },
+    },
+  ],
+
+  pseudocode: `map ← empty HashMap (string → list of strings)
+FOR each word in strs:
+    key ← SORT(word)
+    map[key].append(word)
+RETURN list of map.values()`,
+
+  implementations: {
+    python: `from collections import defaultdict
+
+class Solution:
+    def groupAnagrams(self, strs: list[str]) -> list[list[str]]:
+        groups: dict[str, list[str]] = defaultdict(list)
+        for word in strs:
+            key = "".join(sorted(word))   # canonical anagram key
+            groups[key].append(word)
+        return list(groups.values())`,
+    cpp: `#include <vector>
+#include <string>
+#include <unordered_map>
+#include <algorithm>
+using namespace std;
+
+class Solution {
+public:
+    vector<vector<string>> groupAnagrams(vector<string>& strs) {
+        unordered_map<string, vector<string>> groups;
+        for (const string& word : strs) {
+            string key = word;
+            sort(key.begin(), key.end()); // canonical key
+            groups[key].push_back(word);
+        }
+        vector<vector<string>> result;
+        result.reserve(groups.size());
+        for (auto& [key, bucket] : groups) {
+            result.push_back(move(bucket));
+        }
+        return result;
+    }
+};`,
+    java: `import java.util.*;
+
+public class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        Map<String, List<String>> groups = new HashMap<>();
+        for (String word : strs) {
+            char[] chars = word.toCharArray();
+            Arrays.sort(chars);                        // canonical key
+            String key = new String(chars);
+            groups.computeIfAbsent(key, k -> new ArrayList<>()).add(word);
+        }
+        return new ArrayList<>(groups.values());
+    }
+}`,
+  },
+
+  javaCode: `import java.util.*;
+
+public class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        Map<String, List<String>> groups = new HashMap<>();
+        for (String word : strs) {
+            char[] chars = word.toCharArray();
+            Arrays.sort(chars);                        // canonical key
+            String key = new String(chars);
+            groups.computeIfAbsent(key, k -> new ArrayList<>()).add(word);
+        }
+        return new ArrayList<>(groups.values());
+    }
+}`,
+
+  javaExplanation: [
+    { line: 'char[] chars = word.toCharArray(); Arrays.sort(chars);', note: 'Sort the characters of the word to produce the canonical anagram key.' },
+    { line: 'String key = new String(chars);', note: 'Convert sorted char array back to a String so it can be a HashMap key.' },
+    { line: 'groups.computeIfAbsent(key, k -> new ArrayList<>()).add(word);', note: 'Create a new bucket if the key is new, then append the word.' },
+    { line: 'return new ArrayList<>(groups.values());', note: 'Collect all buckets into the result list.' },
+  ],
+
+  complexity: {
+    time: 'O(N · K log K)',
+    space: 'O(N · K)',
+    aux: 'O(N · K)',
+    explanation: 'N words each sorted in O(K log K); total characters stored in the map is O(N · K).',
+  },
+
+  bruteForce: {
+    time: 'O(N² · K)',
+    space: 'O(N · K)',
+    note: 'Compare every pair of words to check if they are anagrams.',
+  },
+
+  commonMistakes: [
+    { title: 'Mutating the original word', detail: 'Sort a copy of the word for the key; do not sort the word itself or you will store the wrong string.' },
+    { title: 'Using character-count tuple as key in Java', detail: 'The int[26] approach avoids O(K log K) sorting but requires converting the array to a String or other hashable form — ensure the conversion is correct.' },
+  ],
+
+  interviewQuestions: [
+    { level: 'Medium', title: 'Group Anagrams', url: 'https://leetcode.com/problems/group-anagrams/' },
+    { level: 'Easy', title: 'Valid Anagram', url: 'https://leetcode.com/problems/valid-anagram/' },
+    { level: 'Medium', title: 'Find All Anagrams in a String', url: 'https://leetcode.com/problems/find-all-anagrams-in-a-string/' },
+  ],
+
+  quickRevision: [
+    'Sort each word → canonical key.',
+    'HashMap: key → list of words.',
+    'Return map.values().',
+  ],
+};
+
+export const hashingSubPatterns = [complementLookup, frequencyMap, groupedAnagrams];
 
 export const hashingOverview = {
   id: 'hashing',
@@ -262,11 +549,13 @@ export const hashingOverview = {
     'You need to look up data instantly.',
     'The array is unsorted (Two Pointers won\'t work).',
     'You need to count frequencies.',
+    'You need to group elements by a canonical property.',
   ],
   recognitionClues: [
     '"Find a pair..."',
     '"Contains duplicates..."',
     '"Anagram / Permutation..."',
+    '"Group words by shared letters..."',
   ],
   importantProperties: [
     'Hash Map: Key-Value pairs.',
@@ -274,8 +563,9 @@ export const hashingOverview = {
     'O(1) average time, O(N) space.',
   ],
   comparison: [
-    { aspect: 'Complement', when: 'Find a pair', time: 'O(N)', space: 'O(N)' },
-    { aspect: 'Frequency Map', when: 'Count matches', time: 'O(N)', space: 'O(N)' },
+    { aspect: 'Complement', when: 'Find a pair summing to target', time: 'O(N)', space: 'O(N)' },
+    { aspect: 'Frequency Map', when: 'Count character matches', time: 'O(N)', space: 'O(1)' },
+    { aspect: 'Grouped Anagrams', when: 'Bucket words by letter set', time: 'O(N·K log K)', space: 'O(N·K)' },
   ],
   commonMistakes: [
     { title: 'Hash Collisions', detail: 'In worst case, Hash Map becomes O(N). But in interviews, assume O(1).' },

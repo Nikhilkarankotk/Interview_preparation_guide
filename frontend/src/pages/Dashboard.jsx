@@ -17,7 +17,7 @@ export default function Dashboard({ navigateTo, progress }) {
         // FIX: Handle whether subPatterns is an array of strings OR objects
         completedSubPatterns += patternData.subPatterns.filter(sp => {
           const subId = typeof sp === 'string' ? sp : sp.id;
-          return progress[subId] === 'complete';
+          return progress[`${pId}:${subId}`] === 'complete' || progress[subId] === 'complete';
         }).length;
       }
     });
@@ -66,7 +66,7 @@ export default function Dashboard({ navigateTo, progress }) {
                 // FIX: Handle both strings and objects here too
                 const subCompleted = p.subPatterns?.filter(sp => {
                   const subId = typeof sp === 'string' ? sp : sp.id;
-                  return progress[subId] === 'complete';
+                  return progress[`${p.id}:${subId}`] === 'complete' || progress[subId] === 'complete';
                 }).length || 0;
                 
                 const subTotal = p.subPatterns?.length || p.subPatternCount || 1;

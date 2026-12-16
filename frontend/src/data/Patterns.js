@@ -4,66 +4,66 @@ export const patterns = [
     name: 'Two Pointers',
     icon: 'Move',
     description: 'Use two index references that walk the array smartly to eliminate candidates in bulk.',
-    subPatternCount: 4,
+    subPatternCount: 5,
     difficulty: 'Intermediate',
     problemCount: 12,
     available: true,
-    subPatterns: ['opposite-ends', 'same-direction', 'dutch-flag', 'multi-pointer'],
+    subPatterns: ['opposite-ends', 'same-direction', 'dutch-flag', 'multi-pointer', 'fast-slow'],
   },
   { 
     id: 'sliding-window', 
     name: 'Sliding Window', 
     icon: 'PanelLeft', 
     description: 'Contiguous sub-array with a rolling invariant.', 
-    subPatternCount: 4, 
+    subPatternCount: 5, 
     difficulty: 'Intermediate', 
     problemCount: 16, 
     available: true, 
-    subPatterns: ['fixed-window', 'variable-longest', 'variable-shortest', 'monotonic-deque'] 
+    subPatterns: ['fixed-window', 'variable-longest', 'variable-shortest', 'monotonic-deque', 'minimum-window-substring'] 
   },
   { 
     id: 'fast-slow', 
     name: 'Fast & Slow Pointers', 
     icon: 'Rabbit', 
     description: 'Cycle detection and middle-finding in linked structures.', 
-    subPatternCount: 3, 
-    difficulty: 'Intermediate', 
-    problemCount: 10, 
-    available: true, 
-    subPatterns: ['cycle-detection', 'find-middle', 'nth-from-end'] 
+    subPatternCount: 7,
+    difficulty: 'Intermediate',
+    problemCount: 10,
+    available: true,
+    subPatterns: ['cycle-detection', 'find-middle', 'nth-from-end', 'happy-number', 'palindrome-linked-list', 'reorder-list', 'circular-array-loop'],
   },
-  { 
-    id: 'binary-search', 
-    name: 'Binary Search', 
-    icon: 'Search', 
-    description: 'Logarithmic search on sorted / monotone predicates.', 
-    subPatternCount: 4, 
-    difficulty: 'Intermediate', 
-    problemCount: 20, 
-    available: true, 
-    subPatterns: ['basic-binary-search', 'lower-upper-bound', 'binary-search-on-answer'] 
+  {
+    id: 'binary-search',
+    name: 'Binary Search',
+    icon: 'Search',
+    description: 'Logarithmic search on sorted / monotone predicates.',
+    subPatternCount: 7,
+    difficulty: 'Intermediate',
+    problemCount: 20,
+    available: true,
+    subPatterns: ['basic-binary-search', 'lower-upper-bound', 'binary-search-on-answer', 'search-rotated', 'find-min-rotated', 'find-peak-element', 'median-two-sorted'],
   },
-  { 
-    id: 'hashing', 
-    name: 'Hashing', 
-    icon: 'Hash', 
-    description: 'O(1) lookups and frequency counting.', 
-    subPatternCount: 2, 
-    difficulty: 'Beginner', 
-    problemCount: 12, 
-    available: true, 
-    subPatterns: ['complement-lookup', 'frequency-map'] 
+  {
+    id: 'hashing',
+    name: 'Hashing',
+    icon: 'Hash',
+    description: 'O(1) lookups and frequency counting.',
+    subPatternCount: 2,
+    difficulty: 'Beginner',
+    problemCount: 12,
+    available: true,
+    subPatterns: ['complement-lookup', 'frequency-map'],
   },
-  { 
-    id: 'prefix-sum', 
-    name: 'Prefix Sum', 
-    icon: 'Grid', 
-    description: 'Range sum queries and running totals.', 
-    subPatternCount: 3, 
-    difficulty: 'Intermediate', 
-    problemCount: 15, 
-    available: true, 
-    subPatterns: ['basic-prefix-sum', 'hashmap-prefix-sum', 'difference-array'] 
+  {
+    id: 'prefix-sum',
+    name: 'Prefix Sum',
+    icon: 'Grid',
+    description: 'Range sum queries and running totals.',
+    subPatternCount: 8,
+    difficulty: 'Intermediate',
+    problemCount: 15,
+    available: true,
+    subPatterns: ['basic-prefix-sum', 'hashmap-prefix-sum', 'difference-array', 'prefix-sum-modulo', 'prefix-xor', 'prefix-product-suffix', 'pivot-index', '2d-prefix-sum'],
   },
     { 
     id: 'stack', 
@@ -81,11 +81,11 @@ export const patterns = [
     name: 'Monotonic Stack', 
     icon: 'TrendingDown', 
     description: 'Next-greater/smaller problems in O(N).', 
-    subPatternCount: 3, 
+    subPatternCount: 6,
     difficulty: 'Advanced', 
     problemCount: 14, 
     available: true, 
-    subPatterns: ['next-greater-element', 'daily-temperatures', 'largest-rectangle'] 
+    subPatterns: ['next-greater-element', 'daily-temperatures', 'largest-rectangle', 'trapping-rain-water', 'circular-next-greater', 'stock-span']
   },
     { 
     id: 'bfs', 
@@ -109,16 +109,49 @@ export const patterns = [
     available: true, 
     subPatterns: ['tree-dfs', 'path-sum', 'grid-dfs'] 
   },
+  {
+    id: 'trees',
+    name: 'Trees & Binary Search Trees',
+    icon: 'GitBranch',
+    description: 'Ancestor bounds, lowest common ancestors, and subtree dynamic programming.',
+    subPatternCount: 5,
+    difficulty: 'Intermediate',
+    problemCount: 12,
+    available: true,
+    subPatterns: ['validate-bst', 'lowest-common-ancestor', 'tree-diameter', 'kth-smallest-bst', 'balanced-binary-tree'],
+  },
+  {
+    id: 'math-geometry',
+    name: 'Math & Geometry',
+    icon: 'Sigma',
+    description: 'Number theory, fast exponentiation, and exact geometric predicates.',
+    subPatternCount: 6,
+    difficulty: 'Intermediate',
+    problemCount: 10,
+    available: true,
+    subPatterns: ['euclidean-gcd', 'sieve-primes', 'fast-power', 'orientation', 'modular-inverse', 'combinatorics'],
+  },
+  {
+    id: 'advanced-graphs',
+    name: 'Advanced Graphs',
+    icon: 'Network',
+    description: 'SCC decomposition and critical connections using DFS invariants.',
+    subPatternCount: 3,
+    difficulty: 'Advanced',
+    problemCount: 8,
+    available: true,
+    subPatterns: ['strongly-connected-components', 'bridges-articulation', 'articulation-points'],
+  },
     { 
     id: 'backtracking', 
     name: 'Backtracking', 
     icon: 'GitBranch', 
     description: 'Explore all possibilities and prune invalid paths.', 
-    subPatternCount: 3, 
+    subPatternCount: 6,
     difficulty: 'Advanced', 
     problemCount: 15, 
     available: true, 
-    subPatterns: ['subsets', 'permutations', 'combination-sum'] 
+    subPatterns: ['subsets', 'subsets-with-duplicates', 'permutations', 'combination-sum', 'n-queens', 'sudoku-solver']
   },
     { 
     id: 'heap', 
@@ -136,44 +169,44 @@ export const patterns = [
     name: 'Greedy Algorithms', 
     icon: 'Zap', 
     description: 'Locally optimal choices with provable global optimality.', 
-    subPatternCount: 3, 
+    subPatternCount: 5, 
     difficulty: 'Advanced', 
     problemCount: 18, 
     available: true, 
-    subPatterns: ['jump-game', 'merge-intervals', 'gas-station'] 
+    subPatterns: ['jump-game', 'merge-intervals', 'gas-station', 'activity-selection', 'job-sequencing'] 
   },
     { 
     id: 'intervals', 
     name: 'Intervals', 
     icon: 'Clock', 
     description: 'Merge, insert, and schedule time ranges.', 
-    subPatternCount: 3, 
+    subPatternCount: 4, 
     difficulty: 'Medium', 
     problemCount: 12, 
     available: true, 
-    subPatterns: ['merge-intervals', 'insert-interval', 'non-overlapping-intervals'] 
+    subPatterns: ['merge-intervals', 'insert-interval', 'non-overlapping-intervals', 'meeting-rooms-ii'] 
   },
     { 
     id: 'linked-lists', 
     name: 'Linked Lists', 
     icon: 'Link', 
     description: 'Nodes, reversal, merging, and pointer surgery.', 
-    subPatternCount: 3, 
+    subPatternCount: 5, 
     difficulty: 'Intermediate', 
     problemCount: 15, 
     available: true, 
-    subPatterns: ['reverse-linked-list', 'merge-two-lists', 'remove-nth-node'] 
+    subPatterns: ['reverse-linked-list', 'merge-two-lists', 'remove-nth-node', 'add-two-numbers', 'copy-random-pointer'] 
   },
     { 
     id: 'dynamic-programming', 
     name: 'Dynamic Programming', 
     icon: 'Table', 
     description: 'Memoized subproblem reuse for exponential state spaces.', 
-    subPatternCount: 3, 
+    subPatternCount: 8,
     difficulty: 'Advanced', 
     problemCount: 20, 
     available: true, 
-    subPatterns: ['climbing-stairs', 'knapsack', 'lcs'] 
+    subPatterns: ['climbing-stairs', 'house-robber', 'knapsack', 'coin-change', 'lcs', 'longest-increasing-subsequence', 'grid-dp', 'stock-state-machine']
   },
     { 
     id: 'graphs', 
@@ -181,7 +214,6 @@ export const patterns = [
     icon: 'Network', 
     description: 'Shortest paths, MST, and graph traversals.', 
     subPatternCount: 5, 
-    difficulty: 'Advanced', 
     problemCount: 20, 
     available: true, 
     subPatterns: ['dijkstra', 'bellman-ford', 'kruskal', 'prim', 'bipartite'] 
@@ -192,7 +224,6 @@ export const patterns = [
     icon: 'GitBranch', 
     description: 'Order tasks and resolve dependencies in DAGs.', 
     subPatternCount: 4, 
-    difficulty: 'Medium', 
     problemCount: 10, 
     available: true, 
     subPatterns: ['kahns-algorithm', 'dfs-post-order', 'cycle-detection', 'lexicographical-order'] 
@@ -224,11 +255,11 @@ export const patterns = [
     name: 'Sorting', 
     icon: 'ArrowUpDown', 
     description: 'Merge, quick, heap, and counting sorts.', 
-    subPatternCount: 4, 
+    subPatternCount: 6, 
     difficulty: 'Intermediate', 
     problemCount: 15, 
     available: true, 
-    subPatterns: ['merge-sort', 'quick-sort', 'cyclic-sort', 'custom-sort'] 
+    subPatterns: ['merge-sort', 'quick-sort', 'cyclic-sort', 'custom-sort', 'counting-sort', 'radix-sort'] 
   },
     { 
     id: 'recursion', 
@@ -268,11 +299,11 @@ export const patterns = [
     name: 'Arrays', 
     icon: 'Grid', 
     description: 'Foundation of all sequence problems.', 
-    subPatternCount: 3, 
+    subPatternCount: 7,
     difficulty: 'Beginner', 
     problemCount: 25, 
     available: true, 
-    subPatterns: ['array-traversal', 'kadanes-algorithm', 'array-rotation'] 
+    subPatterns: ['array-traversal', 'kadanes-algorithm', 'array-rotation', 'next-permutation', 'majority-element', 'spiral-traversal', 'leaders-in-array']
   },
     { 
     id: 'strings', 
@@ -290,11 +321,11 @@ export const patterns = [
     name: 'Advanced Data Structures', 
     icon: 'Boxes', 
     description: 'Segment trees, Fenwick, DSU, LRU/LFU caches.', 
-    subPatternCount: 3, 
+    subPatternCount: 4, 
     difficulty: 'Advanced', 
     problemCount: 15, 
     available: true, 
-    subPatterns: ['segment-tree', 'fenwick-tree', 'lru-cache'] 
+    subPatterns: ['segment-tree', 'fenwick-tree', 'lru-cache', 'lfu-cache'] 
   },
   
 ];

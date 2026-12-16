@@ -1,12 +1,13 @@
 import React from 'react';
 
-export default function BFSVisualizer({ state }) {
+export default function BFSVisualizer({ state, type }) {
   if (!state) return null;
 
   const { 
     tree, grid, currentVal, queue, level, result, 
-    row, col, time, fresh, distance, action, found 
+    row, col, time, fresh, distance, action, found, blockedCells = []
   } = state;
+  const blocked = new Set(blockedCells.map(([blockedRow, blockedCol]) => `${blockedRow},${blockedCol}`));
 
   return (
     <div className="two-ptr-visualizer" style={{ padding: '20px 10px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -47,10 +48,13 @@ export default function BFSVisualizer({ state }) {
                   let color = '#2D3748';
                   let border = '1px solid #CBD5E0';
 
-                  // Color logic based on grid type
-                  // If it's a 0/1 grid (Shortest Path)
-                  if (val === 1 && !grid.some(r => r.includes(2))) {
-                    bg = '#FED7D7'; color = '#C53030'; // Wall
+                  // Separate immutable walls from cells marked visited in-place.
+                  if (type === 'shortest-path') {
+                    if (blocked.has(`${rIdx},${cIdx}`)) {
+                      bg = '#FED7D7'; color = '#C53030';
+                    } else if (val === 1) {
+                      bg = '#C6F6D5'; color = '#22543D';
+                    }
                   }
                   // If it's a 0/1/2 grid (Rotting Oranges)
                   else if (val === 1) {

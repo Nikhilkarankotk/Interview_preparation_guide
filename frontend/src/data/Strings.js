@@ -98,6 +98,73 @@ export const palindromeCheck = {
     },
   ],
 
+    pseudocode: `left ← 0
+  right ← length(s) - 1
+
+  WHILE left < right:
+    WHILE left < right AND s[left] is not alphanumeric:
+      left ← left + 1
+    WHILE left < right AND s[right] is not alphanumeric:
+      right ← right - 1
+    IF lowercase(s[left]) != lowercase(s[right]):
+      RETURN false
+    left ← left + 1
+    right ← right - 1
+
+  RETURN true`,
+
+    implementations: {
+    python: `def is_palindrome(text: str) -> bool:
+    left, right = 0, len(text) - 1
+
+    while left < right:
+      while left < right and not text[left].isalnum():
+        left += 1
+      while left < right and not text[right].isalnum():
+        right -= 1
+      if text[left].lower() != text[right].lower():
+        return False
+      left += 1
+      right -= 1
+
+    return True`,
+    cpp: `#include <string>
+  #include <cctype>
+  using namespace std;
+
+  bool isPalindrome(const string& text) {
+    int left = 0;
+    int right = static_cast<int>(text.size()) - 1;
+
+    while (left < right) {
+      while (left < right && !isalnum(static_cast<unsigned char>(text[left]))) left++;
+      while (left < right && !isalnum(static_cast<unsigned char>(text[right]))) right--;
+      if (tolower(static_cast<unsigned char>(text[left])) !=
+        tolower(static_cast<unsigned char>(text[right]))) return false;
+      left++;
+      right--;
+    }
+    return true;
+  }`,
+    java: `public class ValidPalindrome {
+    public boolean isPalindrome(String s) {
+        int left = 0, right = s.length() - 1;
+
+        while (left < right) {
+            while (left < right && !Character.isLetterOrDigit(s.charAt(left))) left++;
+            while (left < right && !Character.isLetterOrDigit(s.charAt(right))) right--;
+
+            if (Character.toLowerCase(s.charAt(left)) != Character.toLowerCase(s.charAt(right))) {
+                return false;
+            }
+            left++;
+            right--;
+        }
+        return true;
+    }
+}`,
+    },
+
   javaCode: `public class ValidPalindrome {
     public boolean isPalindrome(String s) {
         int left = 0, right = s.length() - 1;
@@ -240,6 +307,62 @@ export const validAnagram = {
     },
   ],
 
+  pseudocode: `IF length(s) != length(t):
+    RETURN false
+
+count ← array of 26 zeros
+FOR i ← 0 TO length(s) - 1:
+    count[s[i] - 'a'] ← count[s[i] - 'a'] + 1
+    count[t[i] - 'a'] ← count[t[i] - 'a'] - 1
+
+RETURN every value in count is zero`,
+
+  implementations: {
+    python: `def is_anagram(first: str, second: str) -> bool:
+    if len(first) != len(second):
+        return False
+
+    counts = [0] * 26
+    for left, right in zip(first, second):
+        counts[ord(left) - ord('a')] += 1
+        counts[ord(right) - ord('a')] -= 1
+    return all(count == 0 for count in counts)`,
+    cpp: `#include <string>
+#include <array>
+using namespace std;
+
+bool isAnagram(const string& first, const string& second) {
+    if (first.size() != second.size()) return false;
+
+    array<int, 26> counts{};
+    for (int i = 0; i < first.size(); i++) {
+        counts[first[i] - 'a']++;
+        counts[second[i] - 'a']--;
+    }
+    for (int count : counts) {
+        if (count != 0) return false;
+    }
+    return true;
+}`,
+    java: `public class ValidAnagram {
+    public boolean isAnagram(String s, String t) {
+        if (s.length() != t.length()) return false;
+
+        int[] count = new int[26];
+
+        for (int i = 0; i < s.length(); i++) {
+            count[s.charAt(i) - 'a']++;
+            count[t.charAt(i) - 'a']--;
+        }
+
+        for (int c : count) {
+            if (c != 0) return false;
+        }
+        return true;
+    }
+}`,
+  },
+
   javaCode: `public class ValidAnagram {
     public boolean isAnagram(String s, String t) {
         if (s.length() != t.length()) return false;
@@ -376,6 +499,93 @@ export const stringCompression = {
     },
   ],
 
+    pseudocode: `read ← 0
+  write ← 0
+
+  WHILE read < length(chars):
+    character ← chars[read]
+    count ← 0
+    WHILE read < length(chars) AND chars[read] == character:
+      read ← read + 1
+      count ← count + 1
+    chars[write] ← character
+    write ← write + 1
+    IF count > 1:
+      FOR each digit in decimal representation of count:
+        chars[write] ← digit
+        write ← write + 1
+
+  RETURN write`,
+
+    implementations: {
+    python: `def compress(chars: list[str]) -> int:
+    read = write = 0
+
+    while read < len(chars):
+      character = chars[read]
+      end = read
+      while end < len(chars) and chars[end] == character:
+        end += 1
+
+      chars[write] = character
+      write += 1
+      count = end - read
+      if count > 1:
+        for digit in str(count):
+          chars[write] = digit
+          write += 1
+      read = end
+
+    return write`,
+    cpp: `#include <vector>
+  #include <string>
+  using namespace std;
+
+  int compress(vector<char>& chars) {
+    int read = 0;
+    int write = 0;
+
+    while (read < chars.size()) {
+      char character = chars[read];
+      int end = read;
+      while (end < chars.size() && chars[end] == character) end++;
+
+      chars[write++] = character;
+      int count = end - read;
+      if (count > 1) {
+        for (char digit : to_string(count)) chars[write++] = digit;
+      }
+      read = end;
+    }
+    return write;
+  }`,
+    java: `public class StringCompression {
+    public int compress(char[] chars) {
+        int write = 0;
+        int read = 0;
+
+        while (read < chars.length) {
+            char currChar = chars[read];
+            int count = 0;
+
+            while (read < chars.length && chars[read] == currChar) {
+                read++;
+                count++;
+            }
+
+            chars[write++] = currChar;
+
+            if (count > 1) {
+                for (char c : String.valueOf(count).toCharArray()) {
+                    chars[write++] = c;
+                }
+            }
+        }
+        return write;
+    }
+}`,
+    },
+
   javaCode: `public class StringCompression {
     public int compress(char[] chars) {
         int write = 0;
@@ -441,7 +651,560 @@ export const stringCompression = {
   ],
 };
 
-export const stringsSubPatterns = [palindromeCheck, validAnagram, stringCompression];
+// ============================================================
+// KMP PATTERN SEARCH — The Failure Function
+// ============================================================
+export const kmpPatternSearch = {
+  id: 'kmp-pattern-search',
+  patternId: 'strings',
+  title: 'KMP Pattern Search',
+  subtitle: 'The Failure Function',
+  type: 'kmp-pattern-search',
+  difficulty: 'Hard',
+
+  coreConcept: {
+    what: 'Find the first occurrence of a pattern string inside a text string in O(N+M) time using the LPS (Longest Proper Prefix which is also Suffix) array.',
+    why: 'When a mismatch occurs, the LPS array tells us how far back the pattern pointer should jump, so we never re-examine text characters we have already matched.',
+    when: 'Single-pattern substring search, especially when the pattern has repeating prefixes (e.g., "AAAB", "ABCABD").',
+    properties: [
+      'Build LPS array for the pattern in O(M).',
+      'Scan the text once in O(N).',
+      'Pattern pointer never moves backward past the LPS value at the mismatch position.',
+      'Space: O(M) for the LPS array.',
+    ],
+  },
+
+  patternRecognition: {
+    clues: [
+      '"Find first occurrence of needle in haystack".',
+      '"Efficient substring search".',
+      '"Pattern matching without backtracking".',
+    ],
+    inputs: ['Text string (N chars)', 'Pattern string (M chars)'],
+    constraints: ['O(N+M) time', 'O(M) space'],
+  },
+
+  steps: [
+    {
+      id: 0,
+      title: 'Build LPS Array',
+      explanation: 'Pattern: "AAAB". Create lps = [0,0,0,0]. i=1, len=0. "A"=="A" → lps[1]=1, len=1, i=2. "A"=="A" → lps[2]=2, len=2, i=3. "B"!="A" → len=lps[1]=1, check again. "B"!="A" → len=0, lps[3]=0. Result: [0,1,2,0].',
+      state: { pattern: 'AAAB', lps: [0, 1, 2, 0], action: 'LPS built: [0,1,2,0].' },
+    },
+    {
+      id: 1,
+      title: 'Start Matching',
+      explanation: 'Text: "AAACAAAB", Pattern: "AAAB". i=0 (text), j=0 (pattern). T[0]="A"==P[0]="A" → match, i=1, j=1.',
+      state: { text: 'AAACAAAB', pattern: 'AAAB', i: 1, j: 1, action: 'Match A. i=1, j=1.' },
+    },
+    {
+      id: 2,
+      title: 'Continue Matching',
+      explanation: 'T[1]="A"==P[1]="A" → i=2, j=2. T[2]="A"==P[2]="A" → i=3, j=3.',
+      state: { text: 'AAACAAAB', pattern: 'AAAB', i: 3, j: 3, action: 'Match AA. i=3, j=3.' },
+    },
+    {
+      id: 3,
+      title: 'Mismatch — Use LPS',
+      explanation: 'T[3]="C" != P[3]="B". Mismatch! j=lps[j-1]=lps[2]=2. Now compare T[3]="C" vs P[2]="A". Still mismatch. j=lps[1]=1. T[3]="C" vs P[1]="A". Mismatch. j=0. T[3]="C" vs P[0]="A". Mismatch. i=4.',
+      state: { text: 'AAACAAAB', pattern: 'AAAB', i: 4, j: 0, action: 'Mismatch at C. Jump via LPS. i=4, j=0.' },
+    },
+    {
+      id: 4,
+      title: 'Resume Matching',
+      explanation: 'T[4]="A"==P[0]="A" → j=1. T[5]="A"==P[1]="A" → j=2. T[6]="A"==P[2]="A" → j=3. T[7]="B"==P[3]="B" → j=4. j==M, pattern found at index i-j = 8-4 = 4.',
+      state: { text: 'AAACAAAB', pattern: 'AAAB', i: 8, j: 4, action: 'Full match! Index = 4.', found: true },
+    },
+  ],
+
+  pseudocode: `FUNCTION buildLPS(pattern):
+  lps ← array of zeros, length M
+  len ← 0
+  i ← 1
+  WHILE i < M:
+    IF pattern[i] == pattern[len]:
+      len ← len + 1
+      lps[i] ← len
+      i ← i + 1
+    ELSE:
+      IF len != 0:
+        len ← lps[len - 1]   // don't increment i
+      ELSE:
+        lps[i] ← 0
+        i ← i + 1
+  RETURN lps
+
+FUNCTION kmpSearch(text, pattern):
+  lps ← buildLPS(pattern)
+  i ← 0  // text index
+  j ← 0  // pattern index
+  WHILE i < N:
+    IF text[i] == pattern[j]:
+      i ← i + 1
+      j ← j + 1
+    IF j == M:
+      RETURN i - j   // match at this index
+    ELSE IF i < N AND text[i] != pattern[j]:
+      IF j != 0:
+        j ← lps[j - 1]
+      ELSE:
+        i ← i + 1
+  RETURN -1`,
+
+  implementations: {
+    python: `def build_lps(pattern: str) -> list[int]:
+    m = len(pattern)
+    lps = [0] * m
+    length = 0  # length of previous longest prefix suffix
+    i = 1
+    while i < m:
+        if pattern[i] == pattern[length]:
+            length += 1
+            lps[i] = length
+            i += 1
+        else:
+            if length != 0:
+                length = lps[length - 1]  # fall back, don't move i
+            else:
+                lps[i] = 0
+                i += 1
+    return lps
+
+def kmp_search(text: str, pattern: str) -> int:
+    n, m = len(text), len(pattern)
+    if m == 0:
+        return 0
+    lps = build_lps(pattern)
+    i = j = 0
+    while i < n:
+        if text[i] == pattern[j]:
+            i += 1
+            j += 1
+        if j == m:
+            return i - j  # found
+        elif i < n and text[i] != pattern[j]:
+            if j != 0:
+                j = lps[j - 1]
+            else:
+                i += 1
+    return -1`,
+    cpp: `#include <string>
+#include <vector>
+using namespace std;
+
+vector<int> buildLPS(const string& pattern) {
+    int m = pattern.size();
+    vector<int> lps(m, 0);
+    int len = 0;
+    int i = 1;
+    while (i < m) {
+        if (pattern[i] == pattern[len]) {
+            lps[i++] = ++len;
+        } else {
+            if (len != 0) len = lps[len - 1];
+            else lps[i++] = 0;
+        }
+    }
+    return lps;
+}
+
+int kmpSearch(const string& text, const string& pattern) {
+    int n = text.size(), m = pattern.size();
+    if (m == 0) return 0;
+    vector<int> lps = buildLPS(pattern);
+    int i = 0, j = 0;
+    while (i < n) {
+        if (text[i] == pattern[j]) { i++; j++; }
+        if (j == m) return i - j;
+        else if (i < n && text[i] != pattern[j]) {
+            if (j != 0) j = lps[j - 1];
+            else i++;
+        }
+    }
+    return -1;
+}`,
+    java: `public class KMPSearch {
+    private int[] buildLPS(String pattern) {
+        int m = pattern.length();
+        int[] lps = new int[m];
+        int len = 0;
+        int i = 1;
+        while (i < m) {
+            if (pattern.charAt(i) == pattern.charAt(len)) {
+                lps[i++] = ++len;
+            } else {
+                if (len != 0) len = lps[len - 1];
+                else lps[i++] = 0;
+            }
+        }
+        return lps;
+    }
+
+    public int strStr(String haystack, String needle) {
+        int n = haystack.length(), m = needle.length();
+        if (m == 0) return 0;
+        int[] lps = buildLPS(needle);
+        int i = 0, j = 0;
+        while (i < n) {
+            if (haystack.charAt(i) == needle.charAt(j)) { i++; j++; }
+            if (j == m) return i - j;
+            else if (i < n && haystack.charAt(i) != needle.charAt(j)) {
+                if (j != 0) j = lps[j - 1];
+                else i++;
+            }
+        }
+        return -1;
+    }
+}`,
+  },
+
+  javaCode: `public class KMPSearch {
+    private int[] buildLPS(String pattern) {
+        int m = pattern.length();
+        int[] lps = new int[m];
+        int len = 0;
+        int i = 1;
+        while (i < m) {
+            if (pattern.charAt(i) == pattern.charAt(len)) {
+                lps[i++] = ++len;
+            } else {
+                if (len != 0) len = lps[len - 1];
+                else lps[i++] = 0;
+            }
+        }
+        return lps;
+    }
+
+    public int strStr(String haystack, String needle) {
+        int n = haystack.length(), m = needle.length();
+        if (m == 0) return 0;
+        int[] lps = buildLPS(needle);
+        int i = 0, j = 0;
+        while (i < n) {
+            if (haystack.charAt(i) == needle.charAt(j)) { i++; j++; }
+            if (j == m) return i - j;
+            else if (i < n && haystack.charAt(i) != needle.charAt(j)) {
+                if (j != 0) j = lps[j - 1];
+                else i++;
+            }
+        }
+        return -1;
+    }
+}`,
+
+  javaExplanation: [
+    { line: 'int[] lps = new int[m];', note: 'LPS[i] stores the length of the longest proper prefix of pattern[0..i] that is also a suffix.' },
+    { line: 'if (len != 0) len = lps[len - 1];', note: 'Fall back using the LPS itself — the key insight that avoids O(M²) LPS construction.' },
+    { line: 'if (j == m) return i - j;', note: 'Full pattern matched; the start index in text is i - m.' },
+    { line: 'if (j != 0) j = lps[j - 1];', note: 'On mismatch, skip re-comparing the already-matched prefix using the LPS value.' },
+  ],
+
+  complexity: {
+    time: 'O(N+M)',
+    space: 'O(M)',
+    aux: 'O(M)',
+    explanation: 'O(M) to build the LPS array, O(N) for the single pass over the text. Text characters are never re-examined.',
+  },
+
+  bruteForce: {
+    time: 'O(N×M)',
+    space: 'O(1)',
+    note: 'Slide the pattern one position at a time and compare all M characters at every position.',
+  },
+
+  commonMistakes: [
+    { title: 'Off-by-one in LPS build', detail: 'Start i at 1, not 0. lps[0] is always 0 (no proper prefix exists for a single character).' },
+    { title: 'Not handling empty pattern', detail: 'An empty pattern matches at index 0 by convention (matches Java\'s String.indexOf behavior).' },
+    { title: 'Resetting j incorrectly', detail: 'On mismatch when j==0, increment i (not j). When j>0, set j=lps[j-1], do not reset to 0 unconditionally.' },
+  ],
+
+  interviewQuestions: [
+    { level: 'Easy', title: 'Find the Index of the First Occurrence in a String (LC 28)', url: 'https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/' },
+    { level: 'Medium', title: 'Repeated Substring Pattern (LC 459)', url: 'https://leetcode.com/problems/repeated-substring-pattern/' },
+    { level: 'Medium', title: 'Shortest Palindrome (LC 214)', url: 'https://leetcode.com/problems/shortest-palindrome/' },
+  ],
+
+  quickRevision: [
+    'Build LPS array in O(M): tracks longest prefix-suffix at each position.',
+    'On mismatch: j = lps[j-1] (never rewind i).',
+    'Full match when j == M; start index = i - j.',
+    'Overall: O(N+M) time, O(M) space.',
+  ],
+};
+
+// ============================================================
+// RABIN-KARP ROLLING HASH — The Sliding Fingerprint
+// ============================================================
+export const rabinKarpRollingHash = {
+  id: 'rabin-karp-rolling-hash',
+  patternId: 'strings',
+  title: 'Rabin-Karp Rolling Hash',
+  subtitle: 'The Sliding Fingerprint',
+  type: 'rabin-karp-rolling-hash',
+  difficulty: 'Medium',
+
+  coreConcept: {
+    what: 'Use a polynomial rolling hash to compute a numeric fingerprint for a window of characters. Slide the window in O(1) by removing the leftmost character and adding the new rightmost character. A hash match triggers a direct character comparison to rule out collisions.',
+    why: 'Computing the hash from scratch at every window position would be O(N×M). Rolling updates reduce window hashing to O(1), giving O(N+M) average time.',
+    when: 'Substring search, finding duplicate substrings, checking if any permutation of a pattern exists in text, or when you need to match many patterns simultaneously (extend to multi-pattern Aho-Corasick).',
+    properties: [
+      'Base and modulus are chosen to minimize collisions (prime modulus is common).',
+      'Collision: hashes match but strings differ — verify with direct comparison.',
+      'Worst case O(N×M) when every window causes a collision.',
+      'Excellent for problems like "Repeated DNA Sequences" and "Longest Duplicate Substring".',
+    ],
+  },
+
+  patternRecognition: {
+    clues: [
+      '"Find substring" combined with duplicate or repeated.',
+      '"Rolling hash" or "fingerprint" mentioned.',
+      '"Longest duplicate substring".',
+      '"Repeated DNA sequences".',
+    ],
+    inputs: ['Text string (N chars)', 'Pattern string (M chars) or window size'],
+    constraints: ['O(N+M) average time', 'O(1) extra space (beyond output)'],
+  },
+
+  steps: [
+    {
+      id: 0,
+      title: 'Compute Pattern Hash',
+      explanation: 'Text: "GEEKS FOR GEEKS", Pattern: "GEEK" (M=4). BASE=26, MOD=101. Hash("GEEK") = (G×26³ + E×26² + E×26 + K) mod 101. Also compute h = BASE^(M-1) mod MOD = 26³ mod 101 = 20 (used to remove leftmost char).',
+      state: { text: 'GEEKS FOR GEEKS', pattern: 'GEEK', patternHash: 24, windowHash: 24, windowStart: 0, action: 'patternHash = 24. First window hash = 24.' },
+    },
+    {
+      id: 1,
+      title: 'First Window Match',
+      explanation: 'Window "GEEK" hash == patternHash. Verify by direct comparison: "GEEK" == "GEEK". Match found at index 0!',
+      state: { text: 'GEEKS FOR GEEKS', pattern: 'GEEK', windowStart: 0, windowHash: 24, patternHash: 24, action: 'Hash match + verify. Found at index 0.', found: true },
+    },
+    {
+      id: 2,
+      title: 'Roll the Window',
+      explanation: 'Slide to window "EEKS". Remove "G" (leftmost): windowHash = (windowHash - G×h) mod MOD. Add "S" (new rightmost): windowHash = (windowHash × BASE + S) mod MOD. New hash != patternHash → skip.',
+      state: { text: 'GEEKS FOR GEEKS', pattern: 'GEEK', windowStart: 1, windowHash: 15, patternHash: 24, action: 'Roll to EEKS. Hash 15 != 24. Skip.' },
+    },
+    {
+      id: 3,
+      title: 'Continue Rolling',
+      explanation: 'Keep rolling through " FOR " — none of these windows hash to 24, so all are skipped in O(1) each.',
+      state: { text: 'GEEKS FOR GEEKS', pattern: 'GEEK', windowStart: 10, windowHash: 24, patternHash: 24, action: 'Roll to index 10 "GEEK". Hash matches!' },
+    },
+    {
+      id: 4,
+      title: 'Second Match',
+      explanation: 'Window at index 10 "GEEK" has hash == patternHash. Verify: "GEEK" == "GEEK". Second match at index 10.',
+      state: { text: 'GEEKS FOR GEEKS', pattern: 'GEEK', windowStart: 10, windowHash: 24, patternHash: 24, action: 'Found at index 10.', found: true },
+    },
+  ],
+
+  pseudocode: `FUNCTION rabinKarp(text, pattern):
+  N ← length(text)
+  M ← length(pattern)
+  BASE ← 26
+  MOD ← 1_000_000_007
+
+  // h = BASE^(M-1) mod MOD  (used to remove the leading character)
+  h ← 1
+  FOR i ← 1 TO M-1:
+    h ← (h * BASE) mod MOD
+
+  // Compute initial hashes
+  patternHash ← 0
+  windowHash  ← 0
+  FOR i ← 0 TO M-1:
+    patternHash ← (patternHash * BASE + ord(pattern[i])) mod MOD
+    windowHash  ← (windowHash  * BASE + ord(text[i]))    mod MOD
+
+  FOR i ← 0 TO N-M:
+    IF windowHash == patternHash:
+      IF text[i .. i+M-1] == pattern:   // verify (handle collision)
+        RETURN i
+
+    IF i < N-M:
+      // Roll: remove text[i], add text[i+M]
+      windowHash ← (windowHash - ord(text[i]) * h) mod MOD
+      windowHash ← (windowHash * BASE + ord(text[i+M])) mod MOD
+      windowHash ← (windowHash + MOD) mod MOD   // keep positive
+
+  RETURN -1`,
+
+  implementations: {
+    python: `def rabin_karp(text: str, pattern: str) -> int:
+    n, m = len(text), len(pattern)
+    if m == 0:
+        return 0
+    BASE, MOD = 26, 1_000_000_007
+
+    # h = BASE^(m-1) mod MOD
+    h = pow(BASE, m - 1, MOD)
+
+    pat_hash = win_hash = 0
+    for i in range(m):
+        pat_hash = (pat_hash * BASE + ord(pattern[i])) % MOD
+        win_hash = (win_hash * BASE + ord(text[i])) % MOD
+
+    for i in range(n - m + 1):
+        if win_hash == pat_hash and text[i:i+m] == pattern:
+            return i
+        if i < n - m:
+            win_hash = (win_hash - ord(text[i]) * h) % MOD
+            win_hash = (win_hash * BASE + ord(text[i + m])) % MOD
+            win_hash = (win_hash + MOD) % MOD  # keep positive
+    return -1
+
+
+# LC 187 — Repeated DNA Sequences
+def findRepeatedDnaSequences(s: str) -> list[str]:
+    BASE, MOD = 4, 1_000_000_007
+    mapping = {'A': 0, 'C': 1, 'G': 2, 'T': 3}
+    n = 10
+    seen, result = set(), set()
+    h = pow(BASE, n - 1, MOD)
+    win_hash = 0
+    for i in range(n):
+        win_hash = (win_hash * BASE + mapping[s[i]]) % MOD
+    seen.add(win_hash)
+    for i in range(1, len(s) - n + 1):
+        win_hash = (win_hash - mapping[s[i-1]] * h) % MOD
+        win_hash = (win_hash * BASE + mapping[s[i+n-1]]) % MOD
+        win_hash = (win_hash + MOD) % MOD
+        if win_hash in seen:
+            result.add(s[i:i+n])
+        seen.add(win_hash)
+    return list(result)`,
+    cpp: `#include <string>
+#include <unordered_set>
+#include <vector>
+using namespace std;
+
+int rabinKarp(const string& text, const string& pattern) {
+    int n = text.size(), m = pattern.size();
+    if (m == 0) return 0;
+    const long long BASE = 26, MOD = 1'000'000'007;
+
+    long long h = 1;
+    for (int i = 0; i < m - 1; i++) h = h * BASE % MOD;
+
+    long long patHash = 0, winHash = 0;
+    for (int i = 0; i < m; i++) {
+        patHash = (patHash * BASE + pattern[i]) % MOD;
+        winHash = (winHash * BASE + text[i]) % MOD;
+    }
+
+    for (int i = 0; i <= n - m; i++) {
+        if (winHash == patHash && text.substr(i, m) == pattern) return i;
+        if (i < n - m) {
+            winHash = (winHash - (long long)text[i] * h % MOD + MOD) % MOD;
+            winHash = (winHash * BASE + text[i + m]) % MOD;
+        }
+    }
+    return -1;
+}`,
+    java: `public class RabinKarp {
+    public int strStr(String text, String pattern) {
+        int n = text.length(), m = pattern.length();
+        if (m == 0) return 0;
+        final long BASE = 26, MOD = 1_000_000_007L;
+
+        // h = BASE^(m-1) mod MOD
+        long h = 1;
+        for (int i = 0; i < m - 1; i++) h = h * BASE % MOD;
+
+        long patHash = 0, winHash = 0;
+        for (int i = 0; i < m; i++) {
+            patHash = (patHash * BASE + pattern.charAt(i)) % MOD;
+            winHash = (winHash * BASE + text.charAt(i)) % MOD;
+        }
+
+        for (int i = 0; i <= n - m; i++) {
+            if (winHash == patHash && text.substring(i, i + m).equals(pattern)) {
+                return i;
+            }
+            if (i < n - m) {
+                winHash = (winHash - text.charAt(i) * h % MOD + MOD) % MOD;
+                winHash = (winHash * BASE + text.charAt(i + m)) % MOD;
+            }
+        }
+        return -1;
+    }
+}`,
+  },
+
+  javaCode: `public class RabinKarp {
+    public int strStr(String text, String pattern) {
+        int n = text.length(), m = pattern.length();
+        if (m == 0) return 0;
+        final long BASE = 26, MOD = 1_000_000_007L;
+
+        // h = BASE^(m-1) mod MOD
+        long h = 1;
+        for (int i = 0; i < m - 1; i++) h = h * BASE % MOD;
+
+        long patHash = 0, winHash = 0;
+        for (int i = 0; i < m; i++) {
+            patHash = (patHash * BASE + pattern.charAt(i)) % MOD;
+            winHash = (winHash * BASE + text.charAt(i)) % MOD;
+        }
+
+        for (int i = 0; i <= n - m; i++) {
+            if (winHash == patHash && text.substring(i, i + m).equals(pattern)) {
+                return i;
+            }
+            if (i < n - m) {
+                winHash = (winHash - text.charAt(i) * h % MOD + MOD) % MOD;
+                winHash = (winHash * BASE + text.charAt(i + m)) % MOD;
+            }
+        }
+        return -1;
+    }
+}`,
+
+  javaExplanation: [
+    { line: 'long h = 1; for (int i = 0; i < m - 1; i++) h = h * BASE % MOD;', note: 'Precompute BASE^(m-1) so we can subtract the leading character in O(1).' },
+    { line: 'winHash = (winHash - text.charAt(i) * h % MOD + MOD) % MOD;', note: 'Remove the leftmost character. Add MOD before final % to prevent negative values.' },
+    { line: 'winHash = (winHash * BASE + text.charAt(i + m)) % MOD;', note: 'Shift window left and incorporate the new rightmost character.' },
+    { line: 'text.substring(i, i + m).equals(pattern)', note: 'Hash collision guard: verify character-by-character when hashes match.' },
+  ],
+
+  complexity: {
+    time: 'O(N+M)',
+    space: 'O(1)',
+    aux: 'O(1)',
+    explanation: 'O(M) to compute the initial hashes, then O(N) rolling updates. Each verification is O(M) but happens rarely with a good hash — amortised O(1) per window.',
+  },
+
+  bruteForce: {
+    time: 'O(N×M)',
+    space: 'O(1)',
+    note: 'Compare pattern against every window of size M in the text.',
+  },
+
+  commonMistakes: [
+    { title: 'Negative hash values', detail: 'After subtracting the leading character, the hash can go negative in languages without Python\'s modular arithmetic. Always add MOD before the final %.' },
+    { title: 'Skipping collision verification', detail: 'Hash equality does not guarantee string equality. Always do a direct comparison on a hash hit.' },
+    { title: 'Wrong h value', detail: 'h must be BASE^(M-1) mod MOD, not BASE^M. Off-by-one here corrupts every rolling update.' },
+    { title: 'Integer overflow', detail: 'Use long (64-bit) for intermediate products when BASE and MOD are large; int overflows silently.' },
+  ],
+
+  interviewQuestions: [
+    { level: 'Medium', title: 'Repeated DNA Sequences (LC 187)', url: 'https://leetcode.com/problems/repeated-dna-sequences/' },
+    { level: 'Hard', title: 'Longest Duplicate Substring (LC 1044)', url: 'https://leetcode.com/problems/longest-duplicate-substring/' },
+    { level: 'Easy', title: 'Find the Index of the First Occurrence in a String (LC 28)', url: 'https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/' },
+    { level: 'Medium', title: 'Rabin-Karp Algorithm', url: 'https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/' },
+  ],
+
+  quickRevision: [
+    'h = BASE^(M-1) mod MOD — needed to drop the leading character.',
+    'Roll: remove text[i]×h, multiply by BASE, add text[i+M].',
+    'Always add MOD before % to prevent negatives.',
+    'Verify on hash match to handle collisions.',
+    'Average O(N+M), worst case O(N×M) with many collisions.',
+  ],
+};
+
+export const stringsSubPatterns = [palindromeCheck, validAnagram, stringCompression, kmpPatternSearch, rabinKarpRollingHash];
 
 export const stringsOverview = {
   id: 'strings',
@@ -462,6 +1225,9 @@ export const stringsOverview = {
     '"Palindrome"',
     '"Substring"',
     '"Compress"',
+    '"Pattern matching"',
+    '"Repeated"',
+    '"Rolling hash"',
   ],
   importantProperties: [
     'Immutable in Java (use `toCharArray()` or `StringBuilder`).',
@@ -472,6 +1238,8 @@ export const stringsOverview = {
     { aspect: 'Palindrome', when: 'Two Pointers', time: 'O(N)', space: 'O(1)' },
     { aspect: 'Anagram', when: 'Frequency Map', time: 'O(N)', space: 'O(1)' },
     { aspect: 'Compression', when: 'In-place Two Pointers', time: 'O(N)', space: 'O(1)' },
+    { aspect: 'Pattern Search', when: 'KMP (LPS array)', time: 'O(N+M)', space: 'O(M)' },
+    { aspect: 'Duplicate Substrings', when: 'Rabin-Karp Rolling Hash', time: 'O(N+M) avg', space: 'O(1)' },
   ],
   commonMistakes: [
     { title: 'String concatenation in a loop', detail: 'Using `str += char` inside a loop creates a new string every time, resulting in O(N²) time. Use `StringBuilder` instead.' },
@@ -481,5 +1249,8 @@ export const stringsOverview = {
     { level: 'Easy', title: 'Valid Anagram', url: 'https://leetcode.com/problems/valid-anagram/' },
     { level: 'Medium', title: 'Longest Substring Without Repeating Characters', url: 'https://leetcode.com/problems/longest-substring-without-repeating-characters/' },
     { level: 'Medium', title: 'String Compression', url: 'https://leetcode.com/problems/string-compression/' },
+    { level: 'Easy', title: 'Find the Index of the First Occurrence in a String (KMP)', url: 'https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/' },
+    { level: 'Medium', title: 'Repeated DNA Sequences (Rabin-Karp)', url: 'https://leetcode.com/problems/repeated-dna-sequences/' },
+    { level: 'Hard', title: 'Longest Duplicate Substring (Rabin-Karp + Binary Search)', url: 'https://leetcode.com/problems/longest-duplicate-substring/' },
   ],
 };

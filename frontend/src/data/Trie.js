@@ -1,3 +1,5 @@
+import { attachImplementations } from './attachImplementations';
+
 // ============================================================
 // BASIC TRIE — Insert, Search, StartsWith
 // ============================================================
@@ -26,8 +28,8 @@ export const basicTrie = {
       '"Search for a prefix".',
       '"Autocomplete / Word Dictionary".',
     ],
-    inputs: ['Stream of strings to insert, search, or prefix-match'],
-    constraints: ['O(L) time per operation', 'O(N * L) space'],
+    inputs: ['Lowercase English words (a-z)'],
+    constraints: ['O(L) time per operation', 'O(N * L) space', 'This array-backed implementation assumes lowercase a-z.'],
   },
 
   steps: [
@@ -451,6 +453,189 @@ class Solution {
     'Greedily pick opposite bit for max XOR.',
   ],
 };
+
+attachImplementations(basicTrie, {
+  pseudocode: `INSERT(word):
+  node ← root
+  FOR each character: create missing child; move to child
+  mark node as word end
+SEARCH(word): follow every character; return false if path missing; return end flag
+STARTS_WITH(prefix): follow every character; return whether path exists`,
+  python: `class TrieNode:
+  def __init__(self):
+    self.children = {}
+    self.is_end = False
+
+class Trie:
+  def __init__(self):
+    self.root = TrieNode()
+  def insert(self, word: str) -> None:
+    node = self.root
+    for char in word:
+      node = node.children.setdefault(char, TrieNode())
+    node.is_end = True
+  def _walk(self, text: str):
+    node = self.root
+    for char in text:
+      if char not in node.children:
+        return None
+      node = node.children[char]
+    return node
+  def search(self, word: str) -> bool:
+    node = self._walk(word)
+    return node is not None and node.is_end
+  def startsWith(self, prefix: str) -> bool:
+    return self._walk(prefix) is not None`,
+  cpp: `#include <array>
+#include <string>
+using namespace std;
+
+class Trie {
+  struct Node { array<Node*, 26> child{}; bool isEnd = false; };
+  Node* root = new Node();
+  Node* walk(const string& text) {
+    Node* node = root;
+    for (char c : text) {
+      int index = c - 'a';
+      if (!node->child[index]) return nullptr;
+      node = node->child[index];
+    }
+    return node;
+  }
+public:
+  void insert(const string& word) {
+    Node* node = root;
+    for (char c : word) {
+      int index = c - 'a';
+      if (!node->child[index]) node->child[index] = new Node();
+      node = node->child[index];
+    }
+    node->isEnd = true;
+  }
+  bool search(const string& word) { Node* node = walk(word); return node && node->isEnd; }
+  bool startsWith(const string& prefix) { return walk(prefix) != nullptr; }
+};`,
+});
+
+attachImplementations(wildcardSearch, {
+  pseudocode: `SEARCH(node, word, index):
+  IF node is null: RETURN false
+  IF index == length(word): RETURN node.isEnd
+  IF word[index] == '.':
+    TRY SEARCH(child, word, index + 1) for every child
+    RETURN true if any branch succeeds
+  RETURN SEARCH(node.child[word[index]], word, index + 1)`,
+  python: `class WordDictionary:
+  def __init__(self):
+    self.root = TrieNode()
+  def addWord(self, word: str) -> None:
+    node = self.root
+    for char in word:
+      node = node.children.setdefault(char, TrieNode())
+    node.is_end = True
+  def search(self, word: str) -> bool:
+    def visit(node, index):
+      if node is None:
+        return False
+      if index == len(word):
+        return node.is_end
+      char = word[index]
+      if char == '.':
+        return any(visit(child, index + 1) for child in node.children.values())
+      return visit(node.children.get(char), index + 1)
+    return visit(self.root, 0)`,
+  cpp: `#include <array>
+#include <string>
+using namespace std;
+
+class WordDictionary {
+  struct Node { array<Node*, 26> child{}; bool isEnd = false; };
+  Node* root = new Node();
+  bool searchFrom(Node* node, const string& word, int index) {
+    if (!node) return false;
+    if (index == word.size()) return node->isEnd;
+    if (word[index] == '.') {
+      for (Node* next : node->child) if (searchFrom(next, word, index + 1)) return true;
+      return false;
+    }
+    return searchFrom(node->child[word[index] - 'a'], word, index + 1);
+  }
+public:
+  void addWord(const string& word) {
+    Node* node = root;
+    for (char c : word) {
+      int index = c - 'a';
+      if (!node->child[index]) node->child[index] = new Node();
+      node = node->child[index];
+    }
+    node->isEnd = true;
+  }
+  bool search(const string& word) { return searchFrom(root, word, 0); }
+};`,
+});
+
+attachImplementations(bitwiseTrie, {
+  pseudocode: `INSERT(number): follow bits from most-significant to least; create missing branches
+FOR each number x:
+  node ← root; xor ← 0
+  FOR each bit from high to low:
+    IF opposite branch exists: take it and set result bit
+    ELSE take matching branch
+  update maximum xor
+RETURN maximum xor`,
+  python: `class Solution:
+  def findMaximumXOR(self, nums: list[int]) -> int:
+    trie = {}
+    for value in nums:
+      node = trie
+      for bit in range(31, -1, -1):
+        branch = (value >> bit) & 1
+        node = node.setdefault(branch, {})
+    best = 0
+    for value in nums:
+      node, candidate = trie, 0
+      for bit in range(31, -1, -1):
+        branch = (value >> bit) & 1
+        opposite = 1 - branch
+        if opposite in node:
+          candidate |= 1 << bit
+          node = node[opposite]
+        else:
+          node = node[branch]
+      best = max(best, candidate)
+    return best`,
+  cpp: `#include <vector>
+#include <array>
+#include <algorithm>
+using namespace std;
+
+class Solution {
+  struct Node { Node* child[2] = {nullptr, nullptr}; };
+public:
+  int findMaximumXOR(vector<int>& nums) {
+    Node root;
+    for (int value : nums) {
+      Node* node = &root;
+      for (int bit = 31; bit >= 0; bit--) {
+        int branch = (value >> bit) & 1;
+        if (!node->child[branch]) node->child[branch] = new Node();
+        node = node->child[branch];
+      }
+    }
+    int best = 0;
+    for (int value : nums) {
+      Node* node = &root; int candidate = 0;
+      for (int bit = 31; bit >= 0; bit--) {
+        int branch = (value >> bit) & 1, opposite = 1 - branch;
+        if (node->child[opposite]) { candidate |= 1 << bit; node = node->child[opposite]; }
+        else node = node->child[branch];
+      }
+      best = max(best, candidate);
+    }
+    return best;
+  }
+};`,
+});
 
 export const trieSubPatterns = [basicTrie, wildcardSearch, bitwiseTrie];
 

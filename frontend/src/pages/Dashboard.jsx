@@ -33,7 +33,7 @@ export default function Dashboard({ navigateTo, progress }) {
       </header>
 
       {LEVELS.map(level => {
-        const levelPatterns = patterns.filter(p => level.patternIds.includes(p.id));
+        const levelPatterns = level.patternIds.map(id => patterns.find(p => p.id === id)).filter(Boolean);
         const levelPct = calculateLevelProgress(level.patternIds);
 
         if (levelPatterns.length === 0) return null;
@@ -61,7 +61,7 @@ export default function Dashboard({ navigateTo, progress }) {
               </div>
             </div>
 
-            <div className="pattern-grid">
+            <div className={`pattern-grid ${level.id === 'level-1' ? 'pattern-grid-level-1' : ''}`}>
               {levelPatterns.map(p => {
                 // FIX: Handle both strings and objects here too
                 const subCompleted = p.subPatterns?.filter(sp => {

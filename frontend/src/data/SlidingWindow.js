@@ -17,6 +17,7 @@ export const fixedSize = {
       'The window size remains constant throughout the process.',
       'The Right pointer adds a new element; the Left pointer removes the oldest.',
       'The distance between Left and Right is always exactly K - 1.',
+      'The state (sum, frequency map) is updated incrementally in O(1) per slide.',
     ],
   },
 
@@ -103,7 +104,25 @@ export const fixedSize = {
     },
   ],
 
-  javaCode: `public class MaxSumSubarray {
+  pseudocode: `FUNCTION maxSumSubarray(nums, k):
+    maxSum ← 0
+    currentSum ← 0
+
+    // 1. Build the first window of size K
+    FOR i ← 0 TO k - 1:
+        currentSum ← currentSum + nums[i]
+    maxSum ← currentSum
+
+    // 2. Slide the window to the end
+    FOR right ← k TO length(nums) - 1:
+        currentSum ← currentSum + nums[right]      // Add the new element
+        currentSum ← currentSum - nums[right - k]  // Remove the element leaving
+        maxSum ← MAX(maxSum, currentSum)
+
+    RETURN maxSum`,
+
+  implementations: {
+    java: `public class MaxSumSubarray {
     public int maxSum(int[] nums, int k) {
         int maxSum = 0;
         int currentSum = 0;
@@ -124,6 +143,48 @@ export const fixedSize = {
         return maxSum;
     }
 }`,
+    python: `class Solution:
+    def maxSum(self, nums: list[int], k: int) -> int:
+        max_sum = 0
+        current_sum = 0
+
+        # 1. Build the first window of size K
+        for i in range(k):
+            current_sum += nums[i]
+        max_sum = current_sum
+
+        # 2. Slide the window to the end
+        for right in range(k, len(nums)):
+            current_sum += nums[right]          # Add the new element
+            current_sum -= nums[right - k]      # Remove the element leaving
+            max_sum = max(max_sum, current_sum)
+
+        return max_sum`,
+    cpp: `#include <vector>
+#include <algorithm>
+using namespace std;
+
+class Solution {
+public:
+    int maxSum(vector<int>& nums, int k) {
+        int maxSum = 0;
+        int currentSum = 0;
+
+        for (int i = 0; i < k; i++) {
+            currentSum += nums[i];
+        }
+        maxSum = currentSum;
+
+        for (int right = k; right < nums.size(); right++) {
+            currentSum += nums[right];
+            currentSum -= nums[right - k];
+            maxSum = max(maxSum, currentSum);
+        }
+
+        return maxSum;
+    }
+};`,
+  },
 
   javaExplanation: [
     { line: 'for (int i = 0; i < k; i++)', note: 'Manually build the sum of the first K elements.' },
@@ -149,12 +210,16 @@ export const fixedSize = {
   commonMistakes: [
     { title: 'Forgetting the initial window', detail: 'You must calculate the sum of the first K elements before you start sliding.' },
     { title: 'Off-by-one in subtraction', detail: 'When the new element is at `right`, the element leaving is at `right - k`. Not `right - k + 1`.' },
+    { title: 'Using a nested loop for the first window', detail: 'You can build the initial window and then start sliding. Do not re-scan inside the main loop.' },
   ],
 
   interviewQuestions: [
     { level: 'Easy', title: 'Maximum Average Subarray I', url: 'https://leetcode.com/problems/maximum-average-subarray-i/' },
     { level: 'Easy', title: 'Contains Duplicate II', url: 'https://leetcode.com/problems/contains-duplicate-ii/' },
     { level: 'Medium', title: 'Find All Anagrams in a String', url: 'https://leetcode.com/problems/find-all-anagrams-in-a-string/' },
+    { level: 'Medium', title: 'Permutation in String', url: 'https://leetcode.com/problems/permutation-in-string/' },
+    { level: 'Medium', title: 'Number of Sub-arrays of Size K and Average >= Threshold', url: 'https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/' },
+    { level: 'Easy', title: 'Substrings of Size Three with Distinct Characters', url: 'https://leetcode.com/problems/substrings-of-size-three-with-distinct-characters/' },
   ],
 
   quickRevision: [
@@ -184,6 +249,7 @@ export const variableLongest = {
       'Right pointer constantly explores and expands.',
       'Left pointer only moves forward when the window becomes invalid.',
       'The maximum valid window size is recorded.',
+      'The map stores the last seen index to allow O(1) jumps for the left pointer.',
     ],
   },
 
@@ -290,7 +356,24 @@ export const variableLongest = {
     },
   ],
 
-  javaCode: `import java.util.*;
+  pseudocode: `FUNCTION lengthOfLongestSubstring(s):
+    map ← empty dictionary
+    left ← 0
+    maxLen ← 0
+
+    FOR right ← 0 TO length(s) - 1:
+        c ← s[right]
+
+        IF c IN map AND map[c] >= left:
+            left ← map[c] + 1  // Jump left past the duplicate
+
+        map[c] ← right         // Update the latest index
+        maxLen ← MAX(maxLen, right - left + 1)
+
+    RETURN maxLen`,
+
+  implementations: {
+    java: `import java.util.*;
 
 public class LongestSubstring {
     public int lengthOfLongestSubstring(String s) {
@@ -311,6 +394,46 @@ public class LongestSubstring {
         return maxLen;
     }
 }`,
+    python: `class Solution:
+    def lengthOfLongestSubstring(self, s: str) -> int:
+        map = {}
+        left = 0
+        max_len = 0
+
+        for right in range(len(s)):
+            c = s[right]
+            if c in map and map[c] >= left:
+                left = map[c] + 1
+
+            map[c] = right
+            max_len = max(max_len, right - left + 1)
+
+        return max_len`,
+    cpp: `#include <string>
+#include <unordered_map>
+#include <algorithm>
+using namespace std;
+
+class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        unordered_map<char, int> map;
+        int left = 0, maxLen = 0;
+
+        for (int right = 0; right < s.size(); right++) {
+            char c = s[right];
+
+            if (map.find(c) != map.end() && map[c] >= left) {
+                left = map[c] + 1;
+            }
+
+            map[c] = right;
+            maxLen = max(maxLen, right - left + 1);
+        }
+        return maxLen;
+    }
+};`,
+  },
 
   javaExplanation: [
     { line: 'for (int right = 0; right < s.length(); right++)', note: 'The right pointer constantly explores.' },
@@ -342,6 +465,7 @@ public class LongestSubstring {
     { level: 'Medium', title: 'Longest Substring Without Repeating Characters', url: 'https://leetcode.com/problems/longest-substring-without-repeating-characters/' },
     { level: 'Medium', title: 'Max Consecutive Ones III', url: 'https://leetcode.com/problems/max-consecutive-ones-iii/' },
     { level: 'Medium', title: 'Fruit Into Baskets', url: 'https://leetcode.com/problems/fruit-into-baskets/' },
+    { level: 'Medium', title: 'Longest Repeating Character Replacement', url: 'https://leetcode.com/problems/longest-repeating-character-replacement/' },
   ],
 
   quickRevision: [
@@ -371,6 +495,7 @@ export const variableShortest = {
       'Right pointer expands until valid.',
       'Left pointer shrinks to optimize while valid.',
       'The minimum valid window size is recorded.',
+      'The condition is typically a target sum or a required set of characters.',
     ],
   },
 
@@ -487,7 +612,23 @@ export const variableShortest = {
     },
   ],
 
-  javaCode: `public class MinSubArrayLen {
+  pseudocode: `FUNCTION minSubArrayLen(target, nums):
+    left ← 0
+    currentSum ← 0
+    minLen ← INFINITY
+
+    FOR right ← 0 TO length(nums) - 1:
+        currentSum ← currentSum + nums[right]  // Expand right
+
+        WHILE currentSum >= target:
+            minLen ← MIN(minLen, right - left + 1)
+            currentSum ← currentSum - nums[left]  // Shrink left
+            left ← left + 1
+
+    RETURN minLen == INFINITY ? 0 : minLen`,
+
+  implementations: {
+    java: `public class MinSubArrayLen {
     public int minSubArrayLen(int target, int[] nums) {
         int left = 0;
         int currentSum = 0;
@@ -506,6 +647,46 @@ export const variableShortest = {
         return minLen == Integer.MAX_VALUE ? 0 : minLen;
     }
 }`,
+    python: `class Solution:
+    def minSubArrayLen(self, target: int, nums: list[int]) -> int:
+        left = 0
+        current_sum = 0
+        min_len = float('inf')
+
+        for right in range(len(nums)):
+            current_sum += nums[right]
+
+            while current_sum >= target:
+                min_len = min(min_len, right - left + 1)
+                current_sum -= nums[left]
+                left += 1
+
+        return 0 if min_len == float('inf') else min_len`,
+    cpp: `#include <vector>
+#include <algorithm>
+#include <climits>
+using namespace std;
+
+class Solution {
+public:
+    int minSubArrayLen(int target, vector<int>& nums) {
+        int left = 0;
+        int currentSum = 0;
+        int minLen = INT_MAX;
+
+        for (int right = 0; right < nums.size(); right++) {
+            currentSum += nums[right];
+
+            while (currentSum >= target) {
+                minLen = min(minLen, right - left + 1);
+                currentSum -= nums[left];
+                left++;
+            }
+        }
+        return minLen == INT_MAX ? 0 : minLen;
+    }
+};`,
+  },
 
   javaExplanation: [
     { line: 'for (int right = 0; right < nums.length; right++)', note: 'Always expand the right pointer first.' },
@@ -530,12 +711,14 @@ export const variableShortest = {
   commonMistakes: [
     { title: 'Using if instead of while', detail: 'When the window becomes valid, you must shrink it repeatedly until it becomes invalid. Using `if` only shrinks it once, missing the shortest window.' },
     { title: 'Forgetting to handle the "no valid window" case', detail: 'Return 0 if minLen is still Integer.MAX_VALUE.' },
+    { title: 'Assuming negative numbers work', detail: 'This pattern requires positive numbers. If negatives are present, the sum is not monotonic and you must use a different approach like Prefix Sum + Hash Map or a Monotonic Deque.' },
   ],
 
   interviewQuestions: [
     { level: 'Medium', title: 'Minimum Size Subarray Sum', url: 'https://leetcode.com/problems/minimum-size-subarray-sum/' },
     { level: 'Hard', title: 'Minimum Window Substring', url: 'https://leetcode.com/problems/minimum-window-substring/' },
     { level: 'Medium', title: 'Shortest Subarray with Sum at Least K', url: 'https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/' },
+    { level: 'Hard', title: 'Subarrays with K Different Integers', url: 'https://leetcode.com/problems/subarrays-with-k-different-integers/' },
   ],
 
   quickRevision: [
@@ -564,6 +747,7 @@ export const monotonicDeque = {
       'The deque stores indices, not values.',
       'The front of the deque is always the index of the max element.',
       'Elements in the deque are in decreasing order of their values.',
+      'It acts as a "witness" structure for non-invertible aggregates like max/min[reference:2].',
     ],
   },
 
@@ -669,7 +853,30 @@ export const monotonicDeque = {
     },
   ],
 
-  javaCode: `import java.util.*;
+  pseudocode: `FUNCTION maxSlidingWindow(nums, k):
+    deque ← empty Deque (stores indices)
+    result ← empty array
+
+    FOR i ← 0 TO length(nums) - 1:
+        // 1. Remove indices out of the current window
+        WHILE deque NOT EMPTY AND deque.front() <= i - k:
+            deque.popFront()
+
+        // 2. Remove smaller elements from the back
+        WHILE deque NOT EMPTY AND nums[deque.back()] < nums[i]:
+            deque.popBack()
+
+        // 3. Add current index
+        deque.pushBack(i)
+
+        // 4. Record result if window is full
+        IF i >= k - 1:
+            result.APPEND(nums[deque.front()])
+
+    RETURN result`,
+
+  implementations: {
+    java: `import java.util.*;
 
 public class SlidingWindowMaximum {
     public int[] maxSlidingWindow(int[] nums, int k) {
@@ -702,6 +909,63 @@ public class SlidingWindowMaximum {
         return result;
     }
 }`,
+    python: `from collections import deque
+
+class Solution:
+    def maxSlidingWindow(self, nums: list[int], k: int) -> list[int]:
+        dq = deque()  # Stores indices
+        result = []
+
+        for i, num in enumerate(nums):
+            # 1. Remove indices out of the current window
+            while dq and dq[0] <= i - k:
+                dq.popleft()
+
+            # 2. Remove smaller elements from the back
+            while dq and nums[dq[-1]] < num:
+                dq.pop()
+
+            # 3. Add current index
+            dq.append(i)
+
+            # 4. Record result if window is full
+            if i >= k - 1:
+                result.append(nums[dq[0]])
+
+        return result`,
+    cpp: `#include <vector>
+#include <deque>
+using namespace std;
+
+class Solution {
+public:
+    vector<int> maxSlidingWindow(vector<int>& nums, int k) {
+        deque<int> dq;
+        vector<int> result;
+
+        for (int i = 0; i < nums.size(); i++) {
+            // 1. Remove indices out of the current window
+            if (!dq.empty() && dq.front() <= i - k) {
+                dq.pop_front();
+            }
+
+            // 2. Remove smaller elements from the back
+            while (!dq.empty() && nums[dq.back()] < nums[i]) {
+                dq.pop_back();
+            }
+
+            // 3. Add current index
+            dq.push_back(i);
+
+            // 4. Record result if window is full
+            if (i >= k - 1) {
+                result.push_back(nums[dq.front()]);
+            }
+        }
+        return result;
+    }
+};`,
+  },
 
   javaExplanation: [
     { line: 'Deque<Integer> q = new ArrayDeque<>();', note: 'Stores indices of elements in decreasing order of value.' },
@@ -727,6 +991,7 @@ public class SlidingWindowMaximum {
   commonMistakes: [
     { title: 'Storing values instead of indices', detail: 'You cannot determine if an element is out of the window if you only store its value. You must store indices.' },
     { title: 'Using >= instead of > when removing smaller elements', detail: 'Both work, but using strict `<` keeps the newest duplicate. It doesn\'t change correctness.' },
+    { title: 'Forgetting the expiration check', detail: 'The deque can grow beyond the window size if you do not remove indices that have fallen out of the window from the front.' },
   ],
 
   interviewQuestions: [
@@ -744,13 +1009,298 @@ public class SlidingWindowMaximum {
   ],
 };
 
-export const slidingWindowSubPatterns = [fixedSize, variableLongest, variableShortest, monotonicDeque];
+// ============================================================
+// MINIMUM WINDOW SUBSTRING — Frequency Map Tracking
+// ============================================================
+export const minimumWindowSubstring = {
+  id: 'minimum-window-substring',
+  patternId: 'sliding-window',
+  title: 'Minimum Window Substring',
+  subtitle: 'Frequency Map Contraction',
+  type: 'minimum-window-substring',
+  difficulty: 'Hard',
+
+  coreConcept: {
+    what: 'Find the smallest substring of s that contains every character of t (with correct frequencies). LeetCode 76.',
+    why: 'A simple sum target cannot track per-character requirements. Two maps — `need` (target frequencies) and `window` (current counts) — plus a `formed` counter let us know in O(1) whether the window satisfies all requirements.',
+    when: 'The problem asks for the minimum-length window in a string that covers a full set of characters with given frequencies.',
+    properties: [
+      '`need` map stores the required frequency of each character in t.',
+      '`window` map stores the current frequency of characters inside the sliding window.',
+      '`formed` counts how many distinct characters in `need` are currently satisfied (window[c] >= need[c]).',
+      'When formed == len(need), the window is valid; try to shrink from the left.',
+      'Track the smallest valid window by recording start index and length.',
+    ],
+  },
+
+  patternRecognition: {
+    clues: [
+      '"Minimum window substring".',
+      '"Smallest substring containing all characters of t".',
+      '"Cover all characters with frequencies".',
+    ],
+    inputs: ['String s (the haystack)', 'String t (the target characters)'],
+    constraints: ['O(N + M) time where N = |s| and M = |t|', 'O(N + M) space'],
+  },
+
+  steps: [
+    {
+      id: 0,
+      title: 'Build the Need Map',
+      explanation: 'Input: s="ADOBECODEBANC", t="ABC". Build need = {A:1, B:1, C:1}. We need 3 distinct character requirements to satisfy, so required = 3. The window map starts empty and formed = 0.',
+      state: {
+        s: 'ADOBECODEBANC', t: 'ABC',
+        left: 0, right: -1,
+        need: { A: 1, B: 1, C: 1 }, window: {}, formed: 0, required: 3,
+        minStart: 0, minLen: Infinity,
+        action: 'need={A:1,B:1,C:1}, required=3, formed=0.',
+      },
+    },
+    {
+      id: 1,
+      title: 'Expand Right Until Valid',
+      explanation: 'Expand right pointer. As each character enters the window, increment its count in the window map. When window[c] reaches need[c] for some character c, increment formed. Continue until formed == required (window is valid). First valid window: "ADOBEC" (right=5), formed=3.',
+      state: {
+        s: 'ADOBECODEBANC', t: 'ABC',
+        left: 0, right: 5,
+        need: { A: 1, B: 1, C: 1 }, window: { A: 1, D: 1, O: 1, B: 1, E: 1, C: 1 }, formed: 3, required: 3,
+        minStart: 0, minLen: 6,
+        action: 'Window "ADOBEC" is valid. minLen=6.',
+      },
+    },
+    {
+      id: 2,
+      title: 'Shrink From Left While Valid',
+      explanation: 'The window is valid (formed==3). Try to shrink: advance left. s[0]="A". window[A] drops from 1 to 0, which is below need[A]=1, so formed drops to 2. The window "DOBEC" is no longer valid. We stored minLen=6 (window "ADOBEC") before shrinking.',
+      state: {
+        s: 'ADOBECODEBANC', t: 'ABC',
+        left: 1, right: 5,
+        need: { A: 1, B: 1, C: 1 }, window: { A: 0, D: 1, O: 1, B: 1, E: 1, C: 1 }, formed: 2, required: 3,
+        minStart: 0, minLen: 6,
+        action: 'Remove A. formed drops to 2. Must expand.',
+      },
+    },
+    {
+      id: 3,
+      title: 'Expand Again and Re-Validate',
+      explanation: 'Continue expanding right. At right=10, s[10]="B" is added (second B in window). Still formed=2. At right=11, s[11]="A" enters: window[A] becomes 1 == need[A], so formed becomes 3 again. Window "DOBECODEBA" (left=1, right=11).',
+      state: {
+        s: 'ADOBECODEBANC', t: 'ABC',
+        left: 1, right: 11,
+        need: { A: 1, B: 1, C: 1 }, window: { A: 1, D: 1, O: 2, B: 2, E: 2, C: 1 }, formed: 3, required: 3,
+        minStart: 0, minLen: 6,
+        action: 'Window valid again at right=11.',
+      },
+    },
+    {
+      id: 4,
+      title: 'Shrink to Find Smaller Window',
+      explanation: 'Valid window, shrink left. Remove D (not in need), O (not in need), B (window[B] goes from 2→1 still >= need[B]=1, formed stays 3), E (not in need), C (window[C] goes 1→0 < need[C]=1, formed drops to 2). Before C is removed the window "BANC" (left=9, right=11) has length 4, beating minLen=6. Record it.',
+      state: {
+        s: 'ADOBECODEBANC', t: 'ABC',
+        left: 9, right: 11,
+        need: { A: 1, B: 1, C: 1 }, window: { B: 1, A: 1, N: 1 }, formed: 2, required: 3,
+        minStart: 9, minLen: 4,
+        action: 'Window "BANC" (len=4) is new minimum before shrink breaks it.',
+      },
+    },
+    {
+      id: 5,
+      title: 'Expand to Include C',
+      explanation: 'right=12, s[12]="C". window[C] becomes 1 == need[C]. formed=3. Window "BANC" (left=9, right=12), length 4. Try to shrink: remove s[9]="B" (window[B] 1→0 < 1, formed drops). Cannot shrink further. Final answer is "BANC".',
+      state: {
+        s: 'ADOBECODEBANC', t: 'ABC',
+        left: 9, right: 12,
+        need: { A: 1, B: 1, C: 1 }, window: { B: 1, A: 1, N: 1, C: 1 }, formed: 3, required: 3,
+        minStart: 9, minLen: 4,
+        action: 'Window "BANC" len=4 confirmed. Answer: "BANC".', found: true,
+      },
+    },
+  ],
+
+  pseudocode: `BUILD need map from t
+required ← count of distinct chars in need
+left ← 0; formed ← 0; window ← {}
+minStart ← 0; minLen ← INFINITY
+
+FOR right ← 0 TO len(s) - 1:
+    c ← s[right]; window[c]++
+    IF c IN need AND window[c] == need[c]:
+        formed++
+
+    WHILE formed == required:
+        IF right - left + 1 < minLen:
+            minLen ← right - left + 1; minStart ← left
+        d ← s[left]; window[d]--; left++
+        IF d IN need AND window[d] < need[d]:
+            formed--
+
+RETURN "" IF minLen == INFINITY ELSE s[minStart : minStart + minLen]`,
+
+  implementations: {
+    java: `import java.util.*;
+
+public class MinimumWindowSubstring {
+    public String minWindow(String s, String t) {
+        if (s.isEmpty() || t.isEmpty()) return "";
+
+        // Build frequency map for t
+        Map<Character, Integer> need = new HashMap<>();
+        for (char c : t.toCharArray()) need.merge(c, 1, Integer::sum);
+
+        int required = need.size(); // distinct chars to satisfy
+        int left = 0, formed = 0;
+        Map<Character, Integer> window = new HashMap<>();
+
+        int minLen = Integer.MAX_VALUE, minStart = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            char c = s.charAt(right);
+            window.merge(c, 1, Integer::sum);
+            // Check if this char's requirement is now met
+            if (need.containsKey(c) && window.get(c).equals(need.get(c))) {
+                formed++;
+            }
+
+            // Shrink from left while window is valid
+            while (formed == required && left <= right) {
+                if (right - left + 1 < minLen) {
+                    minLen = right - left + 1;
+                    minStart = left;
+                }
+                char d = s.charAt(left++);
+                window.merge(d, -1, Integer::sum);
+                if (need.containsKey(d) && window.get(d) < need.get(d)) {
+                    formed--;
+                }
+            }
+        }
+        return minLen == Integer.MAX_VALUE ? "" : s.substring(minStart, minStart + minLen);
+    }
+}`,
+    python: `from collections import Counter
+
+class Solution:
+    def minWindow(self, s: str, t: str) -> str:
+        if not s or not t:
+            return ""
+
+        need = Counter(t)
+        required = len(need)   # distinct chars to satisfy
+        window: dict[str, int] = {}
+        formed = 0
+        left = 0
+        min_len = float("inf")
+        min_start = 0
+
+        for right, c in enumerate(s):
+            window[c] = window.get(c, 0) + 1
+            if c in need and window[c] == need[c]:
+                formed += 1
+
+            while formed == required:
+                if right - left + 1 < min_len:
+                    min_len = right - left + 1
+                    min_start = left
+                d = s[left]
+                window[d] -= 1
+                left += 1
+                if d in need and window[d] < need[d]:
+                    formed -= 1
+
+        return "" if min_len == float("inf") else s[min_start:min_start + min_len]`,
+    cpp: `#include <string>
+#include <unordered_map>
+#include <climits>
+using namespace std;
+
+class Solution {
+public:
+    string minWindow(const string& s, const string& t) {
+        if (s.empty() || t.empty()) return "";
+
+        unordered_map<char, int> need;
+        for (char c : t) need[c]++;
+
+        int required = (int)need.size();
+        int left = 0, formed = 0;
+        unordered_map<char, int> window;
+
+        int minLen = INT_MAX, minStart = 0;
+
+        for (int right = 0; right < (int)s.size(); right++) {
+            char c = s[right];
+            window[c]++;
+            if (need.count(c) && window[c] == need[c]) formed++;
+
+            while (formed == required) {
+                if (right - left + 1 < minLen) {
+                    minLen = right - left + 1;
+                    minStart = left;
+                }
+                char d = s[left++];
+                window[d]--;
+                if (need.count(d) && window[d] < need[d]) formed--;
+            }
+        }
+        return minLen == INT_MAX ? "" : s.substr(minStart, minLen);
+    }
+};`,
+  },
+
+  javaExplanation: [
+    { line: 'for (char c : t.toCharArray()) need.merge(c, 1, Integer::sum);', note: 'Count required frequency of every character in t.' },
+    { line: 'int required = need.size();', note: 'Number of distinct characters we must fully satisfy.' },
+    { line: 'window.merge(c, 1, Integer::sum);', note: 'Add the incoming character to the current window counts.' },
+    { line: 'if (need.containsKey(c) && window.get(c).equals(need.get(c)))', note: 'Only increment formed when the count exactly reaches the requirement (not beyond).' },
+    { line: 'while (formed == required && left <= right)', note: 'The window covers all requirements; now shrink to find the minimum.' },
+    { line: 'window.merge(d, -1, Integer::sum);', note: 'Decrement the leaving character from the window map.' },
+    { line: 'if (need.containsKey(d) && window.get(d) < need.get(d))', note: 'If the leaving character was satisfying a requirement, it no longer does.' },
+  ],
+
+  complexity: {
+    time: 'O(N + M)',
+    space: 'O(N + M)',
+    aux: 'O(1)',
+    explanation: 'N = |s|, M = |t|. Right pointer traverses s once; left pointer advances at most N times total. Building `need` is O(M). Both maps hold at most O(character-set) distinct keys, bounded by O(N + M).',
+  },
+
+  bruteForce: {
+    time: 'O(N² · M)',
+    space: 'O(M)',
+    note: 'Generate every substring of s and check whether it contains all characters of t. Cubic in the worst case.',
+  },
+
+  commonMistakes: [
+    { title: 'Using a simple sum instead of per-character tracking', detail: 'A sum target cannot distinguish "needs 2 A\'s" from "needs 1 A and 1 B". The `formed` + frequency-map approach is mandatory for multi-character targets.' },
+    { title: 'Incrementing formed too eagerly', detail: 'Increment formed only when window[c] == need[c] exactly, not when window[c] > need[c]. Otherwise formed can exceed required.' },
+    { title: 'Missing the formed decrement on shrink', detail: 'When the left character leaves and window[d] drops below need[d], decrement formed; without this, the while loop can run indefinitely.' },
+    { title: 'Comparing Integer objects with ==', detail: 'In Java, use .equals() when comparing Integer wrapper objects from the map, or unbox to int first.' },
+  ],
+
+  interviewQuestions: [
+    { level: 'Hard', title: 'Minimum Window Substring', url: 'https://leetcode.com/problems/minimum-window-substring/' },
+    { level: 'Hard', title: 'Substring with Concatenation of All Words', url: 'https://leetcode.com/problems/substring-with-concatenation-of-all-words/' },
+    { level: 'Medium', title: 'Find All Anagrams in a String', url: 'https://leetcode.com/problems/find-all-anagrams-in-a-string/' },
+    { level: 'Medium', title: 'Permutation in String', url: 'https://leetcode.com/problems/permutation-in-string/' },
+  ],
+
+  quickRevision: [
+    'Build need map from t.',
+    'Expand right; when window[c] == need[c], formed++.',
+    'While formed == required: record min window, shrink left.',
+    'On shrink, if window[d] < need[d], formed--.',
+    'Return s.substring(minStart, minStart + minLen).',
+  ],
+};
+
+export const slidingWindowSubPatterns = [fixedSize, variableLongest, variableShortest, monotonicDeque, minimumWindowSubstring];
 
 export const slidingWindowOverview = {
   id: 'sliding-window',
   title: 'Sliding Window',
   subtitle: 'Maintain a contiguous subarray and move it efficiently',
-  introduction: 'Sliding Window is a technique for finding a contiguous subarray or substring that satisfies a condition. Instead of recomputing from scratch, we add the new element and remove the old one, turning O(N²) problems into O(N).',
+  introduction: 'Sliding Window is a technique for finding a contiguous subarray or substring that satisfies a condition. Instead of recomputing from scratch, we add the new element and remove the old one, turning O(N²) problems into O(N). Around 80% of subarray/substring problems on LeetCode fall under two distinct categories: Fixed Window and Dynamic (Variable-Size) Window[reference:3].',
   coreConcept: {
     what: 'A window (range) defined by two pointers that moves across the array.',
     why: 'Reuses calculations from the previous window. Reduces time complexity by eliminating redundant work.',

@@ -9,7 +9,7 @@ const POINTER_LABELS = {
 
 export default function TwoPointerVisualizer({ state, type }) {
   if (!state) return null;
-  const { array, highlighted = {}, left, right, slow, fast, lo, mid, hi, i, pivot, sum, target, comparison, found } = state;
+  const { array, highlighted = {}, left, right, slow, fast, lo, mid, hi, i, pivot, sum, target, comparison, action, found } = state;
 
   // Determine which pointers are in use based on the type
   const pointerIndices = [];
@@ -17,6 +17,9 @@ export default function TwoPointerVisualizer({ state, type }) {
     if (left != null) pointerIndices.push({ idx: left, label: 'L', cls: 'ptr-left' });
     if (right != null) pointerIndices.push({ idx: right, label: 'R', cls: 'ptr-right' });
   } else if (type === 'same-direction') {
+    if (slow != null) pointerIndices.push({ idx: slow, label: 'S', cls: 'ptr-slow' });
+    if (fast != null) pointerIndices.push({ idx: fast, label: 'F', cls: 'ptr-fast' });
+  } else if (type === 'fast-slow') {
     if (slow != null) pointerIndices.push({ idx: slow, label: 'S', cls: 'ptr-slow' });
     if (fast != null) pointerIndices.push({ idx: fast, label: 'F', cls: 'ptr-fast' });
   } else if (type === 'dutch-flag') {
@@ -86,6 +89,12 @@ export default function TwoPointerVisualizer({ state, type }) {
           </div>
         )}
       </div>
+
+      {action && (
+        <div className={`action-pill ${found ? 'action-found' : ''}`} style={{ display: 'block', textAlign: 'center', margin: '15px auto 0' }}>
+          {action}
+        </div>
+      )}
     </div>
   );
 }

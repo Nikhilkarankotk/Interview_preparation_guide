@@ -1,3 +1,5 @@
+import { attachImplementations } from './attachImplementations';
+
 // ============================================================
 // KAHN'S ALGORITHM — BFS / In-Degree
 // ============================================================
@@ -486,50 +488,48 @@ export const lexicographicalOrder = {
 public class AlienDictionary {
     public String alienOrder(String[] words) {
         Map<Character, Set<Character>> adj = new HashMap<>();
-        int[] inDegree = new int[26];
-        int uniqueChars = 0;
+    Map<Character, Integer> inDegree = new HashMap<>();
+    Set<Character> characters = new HashSet<>();
         
         for (String w : words) {
             for (char c : w.toCharArray()) {
-                if (inDegree[c - 'a'] == 0) uniqueChars++;
-                inDegree[c - 'a']++;
+        characters.add(c);
+        inDegree.putIfAbsent(c, 0);
             }
         }
         
         for (int i = 0; i < words.length - 1; i++) {
             String w1 = words[i], w2 = words[i + 1];
             int minLen = Math.min(w1.length(), w2.length());
-            for (int j = 0; j < minLen; j++) {
+      int j = 0;
+      for (; j < minLen; j++) {
                 if (w1.charAt(j) != w2.charAt(j)) {
-                    adj.computeIfAbsent(w1.charAt(j), k -> new HashSet<>()).add(w2.charAt(j));
+          char from = w1.charAt(j), to = w2.charAt(j);
+          if (adj.computeIfAbsent(from, k -> new HashSet<>()).add(to)) {
+            inDegree.put(to, inDegree.get(to) + 1);
+          }
                     break;
                 }
             }
+      if (j == minLen && w1.length() > w2.length()) return "";
         }
-        
-        Arrays.fill(inDegree, 0);
-        for (Set<Character> neighbors : adj.values()) {
-            for (char c : neighbors) inDegree[c - 'a']++;
-        }
-        
+
         PriorityQueue<Character> pq = new PriorityQueue<>();
-        for (int i = 0; i < 26; i++) {
-            if (inDegree[i] == 0 && adj.containsKey((char)(i + 'a'))) {
-                pq.offer((char)(i + 'a'));
-            }
+    for (char c : characters) {
+      if (inDegree.get(c) == 0) pq.offer(c);
         }
         
         StringBuilder sb = new StringBuilder();
         while (!pq.isEmpty()) {
             char c = pq.poll();
             sb.append(c);
-            if (adj.containsKey(c)) {
-                for (char next : adj.get(c)) {
-                    if (--inDegree[next - 'a'] == 0) pq.offer(next);
-                }
+      for (char next : adj.getOrDefault(c, Collections.emptySet())) {
+        int degree = inDegree.get(next) - 1;
+        inDegree.put(next, degree);
+        if (degree == 0) pq.offer(next);
             }
         }
-        return sb.length() == uniqueChars ? sb.toString() : "";
+    return sb.length() == characters.size() ? sb.toString() : "";
     }
 }`,
 
@@ -565,6 +565,225 @@ public class AlienDictionary {
     'Verify length matches unique chars.',
   ],
 };
+
+attachImplementations(kahnsAlgorithm, {
+  pseudocode: `build adjacency and inDegree
+queue ← all nodes with inDegree 0
+WHILE queue not empty:
+  node ← pop; append node to order
+  decrement each neighbor's inDegree; enqueue when it reaches 0
+RETURN order if it contains all nodes, otherwise []`,
+  python: `from collections import deque
+
+class Solution:
+  def findOrder(self, numCourses: int, prerequisites: list[list[int]]) -> list[int]:
+    graph = [[] for _ in range(numCourses)]
+    degree = [0] * numCourses
+    for course, prerequisite in prerequisites:
+      graph[prerequisite].append(course)
+      degree[course] += 1
+    queue = deque(i for i, count in enumerate(degree) if count == 0)
+    order = []
+    while queue:
+      node = queue.popleft()
+      order.append(node)
+      for neighbor in graph[node]:
+        degree[neighbor] -= 1
+        if degree[neighbor] == 0:
+          queue.append(neighbor)
+    return order if len(order) == numCourses else []`,
+  cpp: `#include <algorithm>
+#include <vector>
+#include <queue>
+using namespace std;
+
+class Solution {
+public:
+  vector<int> findOrder(int n, vector<vector<int>>& prerequisites) {
+    vector<vector<int>> graph(n);
+    vector<int> degree(n, 0), order;
+    for (auto& edge : prerequisites) { graph[edge[1]].push_back(edge[0]); degree[edge[0]]++; }
+    queue<int> pending;
+    for (int i = 0; i < n; i++) if (degree[i] == 0) pending.push(i);
+    while (!pending.empty()) {
+      int node = pending.front(); pending.pop(); order.push_back(node);
+      for (int next : graph[node]) if (--degree[next] == 0) pending.push(next);
+    }
+    return order.size() == n ? order : vector<int>{};
+  }
+};`,
+});
+
+attachImplementations(dfsPostOrder, {
+  pseudocode: `DFS(node):
+  IF node is on current path: RETURN false
+  IF node already completed: RETURN true
+  mark node on path
+  FOR each neighbor: IF DFS(neighbor) fails: RETURN false
+  remove node from path; mark completed; prepend to order
+  RETURN true`,
+  python: `class Solution:
+  def findOrder(self, numCourses: int, prerequisites: list[list[int]]) -> list[int]:
+    graph = [[] for _ in range(numCourses)]
+    for course, prerequisite in prerequisites:
+      graph[prerequisite].append(course)
+    state = [0] * numCourses
+    order = []
+    def visit(node):
+      if state[node] == 1: return False
+      if state[node] == 2: return True
+      state[node] = 1
+      for neighbor in graph[node]:
+        if not visit(neighbor): return False
+      state[node] = 2
+      order.append(node)
+      return True
+    for node in range(numCourses):
+      if not visit(node): return []
+    return order[::-1]`,
+  cpp: `#include <vector>
+using namespace std;
+
+class Solution {
+  bool visit(int node, vector<vector<int>>& graph, vector<int>& state, vector<int>& order) {
+    if (state[node] == 1) return false;
+    if (state[node] == 2) return true;
+    state[node] = 1;
+    for (int next : graph[node]) if (!visit(next, graph, state, order)) return false;
+    state[node] = 2; order.push_back(node); return true;
+  }
+public:
+  vector<int> findOrder(int n, vector<vector<int>>& prerequisites) {
+    vector<vector<int>> graph(n);
+    for (auto& edge : prerequisites) graph[edge[1]].push_back(edge[0]);
+    vector<int> state(n, 0), order;
+    for (int node = 0; node < n; node++) if (!visit(node, graph, state, order)) return {};
+    reverse(order.begin(), order.end());
+    return order;
+  }
+};`,
+});
+
+attachImplementations(cycleDetection, {
+  pseudocode: `build adjacency and inDegree
+queue all nodes with inDegree 0
+processed ← 0
+WHILE queue not empty:
+  remove node; processed++
+  decrement neighbor inDegrees and enqueue newly-zero nodes
+RETURN processed == number of nodes`,
+  python: `from collections import deque
+
+class Solution:
+  def canFinish(self, numCourses: int, prerequisites: list[list[int]]) -> bool:
+    graph = [[] for _ in range(numCourses)]
+    degree = [0] * numCourses
+    for course, prerequisite in prerequisites:
+      graph[prerequisite].append(course)
+      degree[course] += 1
+    queue = deque(i for i, value in enumerate(degree) if value == 0)
+    completed = 0
+    while queue:
+      node = queue.popleft()
+      completed += 1
+      for neighbor in graph[node]:
+        degree[neighbor] -= 1
+        if degree[neighbor] == 0: queue.append(neighbor)
+    return completed == numCourses`,
+  cpp: `#include <vector>
+#include <queue>
+using namespace std;
+
+class Solution {
+public:
+  bool canFinish(int n, vector<vector<int>>& prerequisites) {
+    vector<vector<int>> graph(n);
+    vector<int> degree(n, 0);
+    for (auto& edge : prerequisites) { graph[edge[1]].push_back(edge[0]); degree[edge[0]]++; }
+    queue<int> pending;
+    for (int i = 0; i < n; i++) if (degree[i] == 0) pending.push(i);
+    int completed = 0;
+    while (!pending.empty()) {
+      int node = pending.front(); pending.pop(); completed++;
+      for (int next : graph[node]) if (--degree[next] == 0) pending.push(next);
+    }
+    return completed == n;
+  }
+};`,
+});
+
+attachImplementations(lexicographicalOrder, {
+  pseudocode: `collect every distinct character; initialize its inDegree to 0
+FOR each adjacent word pair:
+  add an edge for the first differing characters
+  IF first word is a longer prefix of second: RETURN empty
+minHeap ← all zero-inDegree characters
+repeatedly pop smallest, append it, and release neighbors
+RETURN order only if every distinct character was processed`,
+  python: `import heapq
+
+class Solution:
+  def alienOrder(self, words: list[str]) -> str:
+    characters = set(''.join(words))
+    graph = {char: set() for char in characters}
+    degree = {char: 0 for char in characters}
+    for first, second in zip(words, words[1:]):
+      limit = min(len(first), len(second))
+      index = 0
+      while index < limit and first[index] == second[index]:
+        index += 1
+      if index == limit:
+        if len(first) > len(second): return ''
+        continue
+      source, target = first[index], second[index]
+      if target not in graph[source]:
+        graph[source].add(target)
+        degree[target] += 1
+    queue = [char for char in characters if degree[char] == 0]
+    heapq.heapify(queue)
+    order = []
+    while queue:
+      char = heapq.heappop(queue)
+      order.append(char)
+      for neighbor in graph[char]:
+        degree[neighbor] -= 1
+        if degree[neighbor] == 0: heapq.heappush(queue, neighbor)
+    return ''.join(order) if len(order) == len(characters) else ''`,
+  cpp: `#include <algorithm>
+#include <string>
+#include <vector>
+#include <queue>
+#include <unordered_set>
+#include <array>
+using namespace std;
+
+class Solution {
+public:
+  string alienOrder(vector<string>& words) {
+    array<unordered_set<int>, 26> graph;
+    array<int, 26> degree{};
+    array<bool, 26> seen{};
+    int total = 0;
+    for (const string& word : words) for (char c : word) if (!seen[c - 'a']) { seen[c - 'a'] = true; total++; }
+    for (int i = 0; i + 1 < words.size(); i++) {
+      const string& a = words[i]; const string& b = words[i + 1];
+      int j = 0, limit = min(a.size(), b.size());
+      while (j < limit && a[j] == b[j]) j++;
+      if (j == limit) { if (a.size() > b.size()) return ""; continue; }
+      int from = a[j] - 'a', to = b[j] - 'a';
+      if (graph[from].insert(to).second) degree[to]++;
+    }
+    priority_queue<char, vector<char>, greater<char>> ready;
+    for (int i = 0; i < 26; i++) if (seen[i] && degree[i] == 0) ready.push(char('a' + i));
+    string order;
+    while (!ready.empty()) {
+      char c = ready.top(); ready.pop(); order += c;
+      for (int next : graph[c - 'a']) if (--degree[next] == 0) ready.push(char('a' + next));
+    }
+    return order.size() == total ? order : "";
+  }
+};`,
+});
 
 export const topologicalSortSubPatterns = [kahnsAlgorithm, dfsPostOrder, cycleDetection, lexicographicalOrder];
 

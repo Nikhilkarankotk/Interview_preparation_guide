@@ -1,3 +1,5 @@
+import { attachImplementations } from './attachImplementations';
+
 // ============================================================
 // SEGMENT TREE — Range Sum Query - Mutable
 // ============================================================
@@ -250,21 +252,27 @@ export const fenwickTree = {
     },
     {
       id: 5,
-      title: 'Query Prefix Sum (1 to 3)',
-      explanation: 'We want the sum of the first 3 elements. Start at i=3. Sum += BIT[3] (-1). Next index: 3 - (3 & -3) = 3 - 1 = 2. Sum += BIT[2] (5). Next index: 2 - (2 & -2) = 2 - 2 = 0. Stop. WHY: Querying subtracts the lowest set bit to navigate down the tree, summing the relevant nodes.',
-      state: { array: [3, 2, -1, 6, 5], bit: [0, 3, 5, -1, 4, 0], currentIdx: 3, action: 'Query(3): bit[3]=-1, bit[2]=5. Sum = 4.' },
+      title: 'Update Index 4 (Value 6)',
+      explanation: 'Update index 4 by +6. Its next Fenwick index is 8, outside the tree, so this value updates BIT[4] only. BIT[4] now stores the sum of indices 1 through 4: 10.',
+      state: { array: [3, 2, -1, 6, 5], bit: [0, 3, 5, -1, 10, 0], currentIdx: 4, action: 'Update 4: bit[4]+=6.' },
     },
     {
       id: 6,
-      title: 'Query Prefix Sum (1 to 5)',
-      explanation: 'We want the sum of the first 5 elements. Start at i=5. Sum += BIT[5] (0). Next index: 5 - (5 & -5) = 5 - 1 = 4. Sum += BIT[4] (4). Next index: 4 - 4 = 0. Stop. The total sum is 0 + 4 = 4. WHY: BIT[5] covers just index 5 (value 0). BIT[4] covers indices 1 to 4 (sum = 4).',
-      state: { array: [3, 2, -1, 6, 5], bit: [0, 3, 5, -1, 4, 0], currentIdx: 5, action: 'Query(5): bit[5]=0, bit[4]=4. Sum = 4.' },
+      title: 'Update Index 5 (Value 5)',
+      explanation: 'Update index 5 by +5. The next index is 6, outside the tree, so BIT[5] becomes 5. All input values have now been inserted.',
+      state: { array: [3, 2, -1, 6, 5], bit: [0, 3, 5, -1, 10, 5], currentIdx: 5, action: 'Update 5: bit[5]+=5.' },
     },
     {
       id: 7,
-      title: 'Final BIT State',
-      explanation: 'The BIT array is fully populated and reflects the prefix sums of the original array. The queries have returned the correct results.',
-      state: { array: [3, 2, -1, 6, 5], bit: [0, 3, 5, -1, 4, 0], currentIdx: 5, action: 'BIT ready for queries.', found: true },
+      title: 'Query Prefix Sum (1 to 3)',
+      explanation: 'Start at i=3: add BIT[3] = -1, then move to i=2 and add BIT[2] = 5. The total is 4, matching 3 + 2 - 1.',
+      state: { array: [3, 2, -1, 6, 5], bit: [0, 3, 5, -1, 10, 5], currentIdx: 3, action: 'Query(3): bit[3]=-1 + bit[2]=5. Sum = 4.' },
+    },
+    {
+      id: 8,
+      title: 'Query Prefix Sum (1 to 5)',
+      explanation: 'Start at i=5: add BIT[5] = 5, then move to i=4 and add BIT[4] = 10. The total is 15, matching the sum of all five input values.',
+      state: { array: [3, 2, -1, 6, 5], bit: [0, 3, 5, -1, 10, 5], currentIdx: 5, action: 'Query(5): bit[5]=5 + bit[4]=10. Sum = 15.', found: true },
     },
   ],
 
@@ -460,6 +468,7 @@ class LRUCache {
     }
 
     public void put(int key, int value) {
+      if (capacity == 0) return;
         if (map.containsKey(key)) {
             remove(map.get(key));
         }
@@ -520,7 +529,507 @@ class LRUCache {
   ],
 };
 
-export const advancedDSSubPatterns = [segmentTree, fenwickTree, lruCache];
+attachImplementations(segmentTree, {
+  pseudocode: `BUILD(node, left, right):
+  IF leaf: tree[node] ← nums[left]
+  ELSE build both halves; tree[node] ← sum(children)
+UPDATE(index, value): replace leaf and recompute ancestors
+QUERY(range): return 0 if disjoint; stored sum if covered; otherwise sum both children`,
+  python: `class SegmentTree:
+  def __init__(self, nums: list[int]):
+    self.n = len(nums)
+    self.tree = [0] * max(1, 4 * self.n)
+    if self.n:
+      self._build(nums, 1, 0, self.n - 1)
+  def _build(self, nums, node, left, right):
+    if left == right:
+      self.tree[node] = nums[left]
+      return
+    mid = (left + right) // 2
+    self._build(nums, node * 2, left, mid)
+    self._build(nums, node * 2 + 1, mid + 1, right)
+    self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]
+  def update(self, index: int, value: int) -> None:
+    def change(node, left, right):
+      if left == right:
+        self.tree[node] = value
+        return
+      mid = (left + right) // 2
+      if index <= mid: change(node * 2, left, mid)
+      else: change(node * 2 + 1, mid + 1, right)
+      self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]
+    if self.n: change(1, 0, self.n - 1)
+  def query(self, query_left: int, query_right: int) -> int:
+    def total(node, left, right):
+      if query_right < left or query_left > right: return 0
+      if query_left <= left and right <= query_right: return self.tree[node]
+      mid = (left + right) // 2
+      return total(node * 2, left, mid) + total(node * 2 + 1, mid + 1, right)
+    return total(1, 0, self.n - 1) if self.n else 0`,
+  cpp: `#include <algorithm>
+#include <vector>
+using namespace std;
+
+class SegmentTree {
+  int n;
+  vector<int> tree;
+  void build(const vector<int>& nums, int node, int left, int right) {
+    if (left == right) { tree[node] = nums[left]; return; }
+    int mid = left + (right - left) / 2;
+    build(nums, node * 2, left, mid); build(nums, node * 2 + 1, mid + 1, right);
+    tree[node] = tree[node * 2] + tree[node * 2 + 1];
+  }
+  void change(int node, int left, int right, int index, int value) {
+    if (left == right) { tree[node] = value; return; }
+    int mid = left + (right - left) / 2;
+    if (index <= mid) change(node * 2, left, mid, index, value);
+    else change(node * 2 + 1, mid + 1, right, index, value);
+    tree[node] = tree[node * 2] + tree[node * 2 + 1];
+  }
+  int queryRange(int node, int left, int right, int ql, int qr) const {
+    if (qr < left || ql > right) return 0;
+    if (ql <= left && right <= qr) return tree[node];
+    int mid = left + (right - left) / 2;
+    return queryRange(node * 2, left, mid, ql, qr) + queryRange(node * 2 + 1, mid + 1, right, ql, qr);
+  }
+public:
+  SegmentTree(const vector<int>& nums) : n(nums.size()), tree(max(1, 4 * (int)nums.size()), 0) {
+    if (n) build(nums, 1, 0, n - 1);
+  }
+  void update(int index, int value) { if (n) change(1, 0, n - 1, index, value); }
+  int query(int left, int right) const { return n ? queryRange(1, 0, n - 1, left, right) : 0; }
+};`,
+});
+
+attachImplementations(fenwickTree, {
+  pseudocode: `UPDATE(index, delta):
+  WHILE index <= N: bit[index] += delta; index += index AND -index
+PREFIX_SUM(index):
+  total ← 0
+  WHILE index > 0: total += bit[index]; index -= index AND -index
+  RETURN total`,
+  python: `class FenwickTree:
+  def __init__(self, nums: list[int]):
+    self.n = len(nums)
+    self.bit = [0] * (self.n + 1)
+    for index, value in enumerate(nums, 1):
+      self.update(index, value)
+  def update(self, index: int, delta: int) -> None:
+    while index <= self.n:
+      self.bit[index] += delta
+      index += index & -index
+  def query(self, index: int) -> int:
+    total = 0
+    while index > 0:
+      total += self.bit[index]
+      index -= index & -index
+    return total`,
+  cpp: `#include <vector>
+using namespace std;
+
+class FenwickTree {
+  int n;
+  vector<int> bit;
+public:
+  FenwickTree(vector<int>& nums) : n(nums.size()), bit(n + 1, 0) {
+    for (int i = 0; i < n; i++) update(i + 1, nums[i]);
+  }
+  void update(int index, int delta) {
+    for (; index <= n; index += index & -index) bit[index] += delta;
+  }
+  int query(int index) const {
+    int total = 0;
+    for (; index > 0; index -= index & -index) total += bit[index];
+    return total;
+  }
+};`,
+});
+
+// ============================================================
+// LFU CACHE — Least Frequently Used
+// ============================================================
+export const lfuCache = {
+  id: 'lfu-cache',
+  patternId: 'advanced-ds',
+  title: 'LFU Cache',
+  subtitle: 'Least Frequently Used Eviction',
+  type: 'lfu-cache',
+  difficulty: 'Hard',
+
+  coreConcept: {
+    what: 'Design a cache that evicts the Least Frequently Used item when capacity is exceeded. Among items with equal frequency, evict the Least Recently Used one.',
+    why: 'LRU only tracks recency. LFU tracks both recency and frequency, so hot items that are accessed often survive even a long idle gap.',
+    when: 'Designing caches where access frequency matters, or in any interview problem involving O(1) get/put with LFU eviction.',
+    properties: [
+      'keyMap: key → {value, freq} for O(1) lookup.',
+      'freqMap: freq → LinkedHashSet<key> (insertion-order set preserves LRU within a frequency bucket).',
+      'minFreq tracker: always points to the bucket to evict from.',
+      'On get: increment key\'s freq, move key to the new freq bucket, update minFreq if the old bucket is now empty.',
+      'On put: if full, evict the LRU key from the minFreq bucket; insert new key with freq=1 and reset minFreq=1.',
+    ],
+  },
+
+  patternRecognition: {
+    clues: [
+      '"Design an LFU Cache".',
+      '"Evict the least frequently used item".',
+      '"O(1) time complexity for all operations".',
+    ],
+    inputs: ['Capacity K', 'Operations (get, put)'],
+    constraints: ['O(1) time per operation', 'O(capacity) space'],
+  },
+
+  steps: [
+    {
+      id: 0,
+      title: 'Initialize: capacity=2',
+      explanation: 'We create keyMap = {}, freqMap = {1: LinkedHashSet}, minFreq = 0. WHY: keyMap gives O(1) key lookup. freqMap groups keys by access frequency. LinkedHashSet within each freq bucket maintains insertion order so we can evict the LRU entry in O(1) when two keys share the same frequency.',
+      state: { keyMap: {}, freqMap: {}, minFreq: 0, capacity: 2, action: 'Cache initialized. Empty.' },
+    },
+    {
+      id: 1,
+      title: 'put(1, 1)',
+      explanation: 'Key 1 is new. We insert it into keyMap: {1: {val:1, freq:1}}. We add key 1 to freqMap[1]. We set minFreq = 1. WHY: Every new key starts with frequency 1. Setting minFreq=1 tells the eviction logic exactly which bucket to target.',
+      state: { keyMap: { '1': '{val:1, freq:1}' }, freqMap: { '1': '[1]' }, minFreq: 1, capacity: 2, action: 'put(1,1). Key 1 added with freq=1.' },
+    },
+    {
+      id: 2,
+      title: 'put(2, 2)',
+      explanation: 'Key 2 is new. keyMap becomes {1:{val:1,freq:1}, 2:{val:2,freq:1}}. freqMap[1] = [1, 2] (key 1 was first). minFreq stays 1. WHY: Both keys have the same frequency. The LinkedHashSet order [1, 2] records that key 1 is older — if we must evict from this bucket, key 1 goes first.',
+      state: { keyMap: { '1': '{val:1, freq:1}', '2': '{val:2, freq:1}' }, freqMap: { '1': '[1, 2]' }, minFreq: 1, capacity: 2, action: 'put(2,2). Key 2 added with freq=1.' },
+    },
+    {
+      id: 3,
+      title: 'get(1) → returns 1',
+      explanation: 'Key 1 found in keyMap. We return value 1. We increment key 1\'s freq from 1 → 2. We remove key 1 from freqMap[1] → freqMap[1] = [2]. We add key 1 to freqMap[2] → freqMap[2] = [1]. Since freqMap[1] is now non-empty (key 2 remains), minFreq stays 1. WHY: Accessing a key promotes it to the next frequency bucket.',
+      state: { keyMap: { '1': '{val:1, freq:2}', '2': '{val:2, freq:1}' }, freqMap: { '1': '[2]', '2': '[1]' }, minFreq: 1, capacity: 2, action: 'get(1) → 1. Key 1 promoted to freq=2.' },
+    },
+    {
+      id: 4,
+      title: 'put(3, 3) — cache full, evict LFU',
+      explanation: 'Cache is full (size=2). We must evict. minFreq=1, so we look at freqMap[1] = [2]. The first key in [2] is key 2 (the LRU entry in that bucket). We remove key 2 from keyMap and from freqMap[1]. Now keyMap = {1:{val:1,freq:2}}. We insert key 3: keyMap[3]={val:3,freq:1}, freqMap[1]=[3]. Reset minFreq=1. WHY: A newly inserted key always has freq=1, so minFreq must reset to 1.',
+      state: { keyMap: { '1': '{val:1, freq:2}', '3': '{val:3, freq:1}' }, freqMap: { '1': '[3]', '2': '[1]' }, minFreq: 1, capacity: 2, action: 'put(3,3). Evicted key 2 (LFU/LRU). Key 3 inserted.' },
+    },
+    {
+      id: 5,
+      title: 'get(2) → returns -1',
+      explanation: 'Key 2 is not in keyMap (it was evicted). Return -1. WHY: Once a key is evicted from the LFU cache it is gone; subsequent reads for it are cache misses.',
+      state: { keyMap: { '1': '{val:1, freq:2}', '3': '{val:3, freq:1}' }, freqMap: { '1': '[3]', '2': '[1]' }, minFreq: 1, capacity: 2, action: 'get(2) → -1 (evicted).', found: true },
+    },
+  ],
+
+  pseudocode: `CLASS LFUCache(capacity):
+  keyMap = {}              # key → {value, freq}
+  freqMap = defaultdict(LinkedHashSet)  # freq → ordered set of keys
+  minFreq = 0
+
+  GET(key):
+    IF key not in keyMap: RETURN -1
+    increment_freq(key)
+    RETURN keyMap[key].value
+
+  PUT(key, value):
+    IF capacity == 0: RETURN
+    IF key in keyMap:
+      keyMap[key].value = value
+      increment_freq(key)
+      RETURN
+    IF len(keyMap) == capacity:
+      evict = freqMap[minFreq].removeFirst()
+      DELETE keyMap[evict]
+    keyMap[key] = {value, freq: 1}
+    freqMap[1].add(key)
+    minFreq = 1
+
+  INCREMENT_FREQ(key):
+    f = keyMap[key].freq
+    keyMap[key].freq = f + 1
+    freqMap[f].remove(key)
+    IF freqMap[f].isEmpty() AND f == minFreq: minFreq++
+    freqMap[f + 1].add(key)`,
+
+  implementations: {
+    python: `from collections import defaultdict
+from collections import OrderedDict
+
+class LFUCache:
+    def __init__(self, capacity: int):
+        self.capacity = capacity
+        self.key_map: dict[int, list] = {}   # key -> [value, freq]
+        self.freq_map: dict[int, OrderedDict] = defaultdict(OrderedDict)
+        self.min_freq = 0
+
+    def _increment_freq(self, key: int) -> None:
+        value, freq = self.key_map[key]
+        self.key_map[key] = [value, freq + 1]
+        del self.freq_map[freq][key]
+        if not self.freq_map[freq] and freq == self.min_freq:
+            self.min_freq += 1
+        self.freq_map[freq + 1][key] = True
+
+    def get(self, key: int) -> int:
+        if key not in self.key_map:
+            return -1
+        self._increment_freq(key)
+        return self.key_map[key][0]
+
+    def put(self, key: int, value: int) -> None:
+        if self.capacity == 0:
+            return
+        if key in self.key_map:
+            self.key_map[key][0] = value
+            self._increment_freq(key)
+            return
+        if len(self.key_map) == self.capacity:
+            evict_key, _ = self.freq_map[self.min_freq].popitem(last=False)
+            del self.key_map[evict_key]
+        self.key_map[key] = [value, 1]
+        self.freq_map[1][key] = True
+        self.min_freq = 1`,
+    cpp: `#include <unordered_map>
+#include <list>
+#include <unordered_set>
+using namespace std;
+
+class LFUCache {
+    int capacity, minFreq;
+    unordered_map<int, pair<int,int>> keyMap;      // key → {value, freq}
+    unordered_map<int, list<int>> freqMap;          // freq → list of keys (front = LRU)
+    unordered_map<int, list<int>::iterator> iter;   // key → iterator in freq list
+
+    void incrementFreq(int key) {
+        int f = keyMap[key].second;
+        keyMap[key].second++;
+        freqMap[f].erase(iter[key]);
+        if (freqMap[f].empty() && f == minFreq) minFreq++;
+        freqMap[f + 1].push_back(key);
+        iter[key] = prev(freqMap[f + 1].end());
+    }
+
+public:
+    LFUCache(int capacity) : capacity(capacity), minFreq(0) {}
+
+    int get(int key) {
+        if (!keyMap.count(key)) return -1;
+        incrementFreq(key);
+        return keyMap[key].first;
+    }
+
+    void put(int key, int value) {
+        if (capacity == 0) return;
+        if (keyMap.count(key)) {
+            keyMap[key].first = value;
+            incrementFreq(key);
+            return;
+        }
+        if ((int)keyMap.size() == capacity) {
+            int evict = freqMap[minFreq].front();
+            freqMap[minFreq].pop_front();
+            keyMap.erase(evict);
+            iter.erase(evict);
+        }
+        keyMap[key] = {value, 1};
+        freqMap[1].push_back(key);
+        iter[key] = prev(freqMap[1].end());
+        minFreq = 1;
+    }
+};`,
+    java: `import java.util.*;
+
+class LFUCache {
+    private final int capacity;
+    private int minFreq;
+    private final Map<Integer, int[]> keyMap;        // key → [value, freq]
+    private final Map<Integer, LinkedHashSet<Integer>> freqMap; // freq → LRU-ordered set
+
+    public LFUCache(int capacity) {
+        this.capacity = capacity;
+        this.minFreq = 0;
+        this.keyMap = new HashMap<>();
+        this.freqMap = new HashMap<>();
+    }
+
+    private void incrementFreq(int key) {
+        int f = keyMap.get(key)[1];
+        keyMap.get(key)[1]++;
+        freqMap.get(f).remove(key);
+        if (freqMap.get(f).isEmpty() && f == minFreq) minFreq++;
+        freqMap.computeIfAbsent(f + 1, k -> new LinkedHashSet<>()).add(key);
+    }
+
+    public int get(int key) {
+        if (!keyMap.containsKey(key)) return -1;
+        incrementFreq(key);
+        return keyMap.get(key)[0];
+    }
+
+    public void put(int key, int value) {
+        if (capacity == 0) return;
+        if (keyMap.containsKey(key)) {
+            keyMap.get(key)[0] = value;
+            incrementFreq(key);
+            return;
+        }
+        if (keyMap.size() == capacity) {
+            Iterator<Integer> it = freqMap.get(minFreq).iterator();
+            int evict = it.next();
+            it.remove();
+            keyMap.remove(evict);
+        }
+        keyMap.put(key, new int[]{value, 1});
+        freqMap.computeIfAbsent(1, k -> new LinkedHashSet<>()).add(key);
+        minFreq = 1;
+    }
+}`,
+  },
+
+  javaCode: `import java.util.*;
+
+class LFUCache {
+    private final int capacity;
+    private int minFreq;
+    private final Map<Integer, int[]> keyMap;        // key → [value, freq]
+    private final Map<Integer, LinkedHashSet<Integer>> freqMap; // freq → LRU-ordered set
+
+    public LFUCache(int capacity) {
+        this.capacity = capacity;
+        this.minFreq = 0;
+        this.keyMap = new HashMap<>();
+        this.freqMap = new HashMap<>();
+    }
+
+    private void incrementFreq(int key) {
+        int f = keyMap.get(key)[1];
+        keyMap.get(key)[1]++;
+        freqMap.get(f).remove(key);
+        if (freqMap.get(f).isEmpty() && f == minFreq) minFreq++;
+        freqMap.computeIfAbsent(f + 1, k -> new LinkedHashSet<>()).add(key);
+    }
+
+    public int get(int key) {
+        if (!keyMap.containsKey(key)) return -1;
+        incrementFreq(key);
+        return keyMap.get(key)[0];
+    }
+
+    public void put(int key, int value) {
+        if (capacity == 0) return;
+        if (keyMap.containsKey(key)) {
+            keyMap.get(key)[0] = value;
+            incrementFreq(key);
+            return;
+        }
+        if (keyMap.size() == capacity) {
+            Iterator<Integer> it = freqMap.get(minFreq).iterator();
+            int evict = it.next();
+            it.remove();
+            keyMap.remove(evict);
+        }
+        keyMap.put(key, new int[]{value, 1});
+        freqMap.computeIfAbsent(1, k -> new LinkedHashSet<>()).add(key);
+        minFreq = 1;
+    }
+}`,
+
+  javaExplanation: [
+    { line: 'Map<Integer, int[]> keyMap', note: 'Maps each key to [value, freq]. O(1) lookup and update.' },
+    { line: 'Map<Integer, LinkedHashSet<Integer>> freqMap', note: 'Groups keys by frequency. LinkedHashSet preserves insertion order for LRU tie-breaking.' },
+    { line: 'if (freqMap.get(f).isEmpty() && f == minFreq) minFreq++', note: 'The old freq bucket is now empty and was the minimum, so minFreq moves up by one.' },
+    { line: 'Iterator<Integer> it = freqMap.get(minFreq).iterator(); int evict = it.next(); it.remove();', note: 'Evicts the first (= least recently used) key in the minimum-frequency bucket in O(1).' },
+    { line: 'minFreq = 1;', note: 'A new key always has freq=1, so the minimum frequency resets to 1 after any insertion.' },
+  ],
+
+  complexity: {
+    time: 'O(1) per get/put',
+    space: 'O(capacity)',
+    aux: 'O(capacity)',
+    explanation: 'All operations — lookup in keyMap, remove/add in LinkedHashSet, and minFreq maintenance — are O(1) amortised.',
+  },
+
+  bruteForce: {
+    time: 'O(N)',
+    space: 'O(N)',
+    note: 'Scan all entries on every eviction to find the minimum-frequency key.',
+  },
+
+  commonMistakes: [
+    { title: 'Not resetting minFreq on put', detail: 'Every new key has freq=1, so minFreq must be set to 1 on every insertion — even if a higher-frequency key exists.' },
+    { title: 'Using HashMap instead of LinkedHashSet', detail: 'Within a frequency bucket you need LRU ordering. A plain HashSet has no insertion order, so eviction would be random.' },
+    { title: 'Forgetting to delete empty freq buckets', detail: 'An empty bucket is harmless, but if it matches minFreq and you do not advance minFreq, you will try to evict from an empty set on the next put.' },
+  ],
+
+  interviewQuestions: [
+    { level: 'Hard', title: 'LFU Cache', url: 'https://leetcode.com/problems/lfu-cache/' },
+    { level: 'Medium', title: 'LRU Cache', url: 'https://leetcode.com/problems/lru-cache/' },
+  ],
+
+  quickRevision: [
+    'keyMap: key → [value, freq].',
+    'freqMap: freq → LinkedHashSet (preserves LRU order).',
+    'On get/put: increment freq, move key to next bucket.',
+    'On eviction: remove first key in freqMap[minFreq].',
+    'On new insert: reset minFreq = 1.',
+  ],
+};
+
+attachImplementations(lruCache, {
+  pseudocode: `GET(key): if absent return -1; move node to MRU; return value
+PUT(key, value):
+  IF key exists: update value and move to MRU
+  ELSE if full: evict LRU node and delete its map entry
+  add new node at MRU and map key to node`,
+  python: `from collections import OrderedDict
+
+class LRUCache:
+  def __init__(self, capacity: int):
+    self.capacity = capacity
+    self.items = OrderedDict()
+  def get(self, key: int) -> int:
+    if key not in self.items:
+      return -1
+    self.items.move_to_end(key)
+    return self.items[key]
+  def put(self, key: int, value: int) -> None:
+    if key in self.items:
+      self.items.move_to_end(key)
+    self.items[key] = value
+    if len(self.items) > self.capacity:
+      self.items.popitem(last=False)`,
+  cpp: `#include <list>
+#include <unordered_map>
+using namespace std;
+
+class LRUCache {
+  int capacity;
+  list<pair<int,int>> items;
+  unordered_map<int, list<pair<int,int>>::iterator> positions;
+public:
+  LRUCache(int capacity) : capacity(capacity) {}
+  int get(int key) {
+    auto found = positions.find(key);
+    if (found == positions.end()) return -1;
+    items.splice(items.begin(), items, found->second);
+    return found->second->second;
+  }
+  void put(int key, int value) {
+    if (capacity == 0) return;
+    auto found = positions.find(key);
+    if (found != positions.end()) {
+      found->second->second = value;
+      items.splice(items.begin(), items, found->second);
+      return;
+    }
+    if (items.size() == capacity) {
+      positions.erase(items.back().first);
+      items.pop_back();
+    }
+    items.push_front({key, value});
+    positions[key] = items.begin();
+  }
+};`,
+});
+
+export const advancedDSSubPatterns = [segmentTree, fenwickTree, lruCache, lfuCache];
 
 export const advancedDSOverview = {
   id: 'advanced-ds',

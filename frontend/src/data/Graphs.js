@@ -1,3 +1,5 @@
+import { attachImplementations } from './attachImplementations';
+
 // ============================================================
 // DIJKSTRA — Shortest Path
 // ============================================================
@@ -77,7 +79,7 @@ public class Dijkstra {
         for (int i = 0; i <= n; i++) adj.add(new ArrayList<>());
         for (int[] t : times) adj.get(t[0]).add(new int[]{t[1], t[2]});
 
-        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] - b[0]);
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
         pq.offer(new int[]{0, k}); // [dist, node]
 
         int[] dist = new int[n + 1];
@@ -340,7 +342,7 @@ export const kruskal = {
 
 public class Kruskal {
     public int kruskalMST(int n, int[][] edges) {
-        Arrays.sort(edges, (a, b) -> a[2] - b[2]);
+        Arrays.sort(edges, (a, b) -> Integer.compare(a[2], b[2]));
         UnionFind uf = new UnionFind(n);
         int cost = 0, edgesUsed = 0;
 
@@ -486,7 +488,7 @@ export const prim = {
 public class Prim {
     public int primMST(int n, List<List<int[]>> adj) {
         boolean[] visited = new boolean[n];
-        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] - b[0]);
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
         pq.offer(new int[]{0, 0}); // [weight, node]
 
         int cost = 0, nodesVisited = 0;
@@ -677,6 +679,266 @@ public class Bipartite {
     'If neighbor has same color, fail.',
   ],
 };
+
+attachImplementations(dijkstra, {
+  pseudocode: `build adjacency list
+dist[start] ← 0; all other distances ← INFINITY
+push (0, start) into min-heap
+WHILE heap not empty:
+  pop (distance, node); skip if outdated
+  FOR each (neighbor, weight):
+    IF distance + weight improves neighbor: update and push
+RETURN maximum distance if all nodes reachable, otherwise -1`,
+  python: `import heapq
+
+class Solution:
+  def networkDelayTime(self, times, n: int, k: int) -> int:
+    graph = [[] for _ in range(n + 1)]
+    for source, target, weight in times:
+      graph[source].append((target, weight))
+    distance = [float('inf')] * (n + 1)
+    distance[k] = 0
+    queue = [(0, k)]
+    while queue:
+      cost, node = heapq.heappop(queue)
+      if cost != distance[node]:
+        continue
+      for neighbor, weight in graph[node]:
+        candidate = cost + weight
+        if candidate < distance[neighbor]:
+          distance[neighbor] = candidate
+          heapq.heappush(queue, (candidate, neighbor))
+    return -1 if any(value == float('inf') for value in distance[1:]) else max(distance[1:])`,
+  cpp: `#include <algorithm>
+#include <vector>
+#include <queue>
+#include <tuple>
+#include <climits>
+using namespace std;
+
+class Solution {
+public:
+  int networkDelayTime(vector<vector<int>>& times, int n, int source) {
+    vector<vector<pair<int,int>>> graph(n + 1);
+    for (auto& edge : times) graph[edge[0]].push_back({edge[1], edge[2]});
+    vector<int> distance(n + 1, INT_MAX);
+    priority_queue<pair<int,int>, vector<pair<int,int>>, greater<pair<int,int>>> queue;
+    distance[source] = 0; queue.push({0, source});
+    while (!queue.empty()) {
+      auto [cost, node] = queue.top(); queue.pop();
+      if (cost != distance[node]) continue;
+      for (auto [next, weight] : graph[node]) if (cost + weight < distance[next]) {
+        distance[next] = cost + weight; queue.push({distance[next], next});
+      }
+    }
+    int answer = 0;
+    for (int node = 1; node <= n; node++) {
+      if (distance[node] == INT_MAX) return -1;
+      answer = max(answer, distance[node]);
+    }
+    return answer;
+  }
+};`,
+});
+
+attachImplementations(bellmanFord, {
+  pseudocode: `dist[source] ← 0; others ← INFINITY
+REPEAT V - 1 times:
+  FOR each edge (u, v, weight):
+    IF u reachable AND dist[u] + weight < dist[v]: relax
+FOR each edge: if still relaxable, report negative cycle
+RETURN dist`,
+  python: `class Solution:
+  def bellmanFord(self, n: int, edges: list[list[int]], source: int) -> list[int]:
+    distance = [float('inf')] * n
+    distance[source] = 0
+    for _ in range(n - 1):
+      changed = False
+      for start, end, weight in edges:
+        if distance[start] != float('inf') and distance[start] + weight < distance[end]:
+          distance[end] = distance[start] + weight
+          changed = True
+      if not changed:
+        break
+    for start, end, weight in edges:
+      if distance[start] != float('inf') and distance[start] + weight < distance[end]:
+        return [-1]
+    return distance`,
+  cpp: `#include <vector>
+#include <climits>
+using namespace std;
+
+class Solution {
+public:
+  vector<int> bellmanFord(int n, vector<vector<int>>& edges, int source) {
+    vector<int> distance(n, INT_MAX);
+    distance[source] = 0;
+    for (int pass = 0; pass < n - 1; pass++) {
+      bool changed = false;
+      for (auto& edge : edges) if (distance[edge[0]] != INT_MAX && distance[edge[0]] + edge[2] < distance[edge[1]]) {
+        distance[edge[1]] = distance[edge[0]] + edge[2]; changed = true;
+      }
+      if (!changed) break;
+    }
+    for (auto& edge : edges) if (distance[edge[0]] != INT_MAX && distance[edge[0]] + edge[2] < distance[edge[1]]) return {-1};
+    return distance;
+  }
+};`,
+});
+
+attachImplementations(kruskal, {
+  pseudocode: `SORT edges by weight
+initialize disjoint sets; cost ← 0; used ← 0
+FOR each edge (u, v, weight):
+  IF union(u, v) succeeds: cost += weight; used++
+  IF used == V - 1: BREAK
+RETURN cost if used == V - 1, otherwise -1`,
+  python: `class Solution:
+  def kruskalMST(self, n: int, edges: list[list[int]]) -> int:
+    parent = list(range(n))
+    rank = [0] * n
+    def find(node):
+      if parent[node] != node:
+        parent[node] = find(parent[node])
+      return parent[node]
+    cost = used = 0
+    for left, right, weight in sorted(edges, key=lambda edge: edge[2]):
+      root_left, root_right = find(left), find(right)
+      if root_left == root_right:
+        continue
+      if rank[root_left] < rank[root_right]:
+        root_left, root_right = root_right, root_left
+      parent[root_right] = root_left
+      if rank[root_left] == rank[root_right]:
+        rank[root_left] += 1
+      cost += weight
+      used += 1
+      if used == n - 1:
+        break
+    return cost if used == n - 1 else -1`,
+  cpp: `#include <vector>
+#include <algorithm>
+using namespace std;
+
+class Solution {
+  int findRoot(vector<int>& parent, int node) { return parent[node] == node ? node : parent[node] = findRoot(parent, parent[node]); }
+public:
+  int kruskalMST(int n, vector<vector<int>>& edges) {
+    sort(edges.begin(), edges.end(), [](const auto& a, const auto& b) { return a[2] < b[2]; });
+    vector<int> parent(n), rank(n, 0);
+    for (int i = 0; i < n; i++) parent[i] = i;
+    int cost = 0, used = 0;
+    for (auto& edge : edges) {
+      int a = findRoot(parent, edge[0]), b = findRoot(parent, edge[1]);
+      if (a == b) continue;
+      if (rank[a] < rank[b]) swap(a, b);
+      parent[b] = a; if (rank[a] == rank[b]) rank[a]++;
+      cost += edge[2];
+      if (++used == n - 1) break;
+    }
+    return used == n - 1 ? cost : -1;
+  }
+};`,
+});
+
+attachImplementations(prim, {
+  pseudocode: `visited ← all false; minHeap ← [(0, start)]
+cost ← 0; visitedCount ← 0
+WHILE heap not empty AND visitedCount < V:
+  pop minimum edge (weight, node)
+  IF node visited: CONTINUE
+  mark visited; cost += weight; visitedCount++
+  push edges to unvisited neighbors
+RETURN cost if visitedCount == V, otherwise -1`,
+  python: `import heapq
+
+class Solution:
+  def primMST(self, n: int, graph: list[list[tuple[int, int]]]) -> int:
+    visited = [False] * n
+    queue = [(0, 0)]
+    cost = count = 0
+    while queue and count < n:
+      weight, node = heapq.heappop(queue)
+      if visited[node]:
+        continue
+      visited[node] = True
+      cost += weight
+      count += 1
+      for neighbor, edge_weight in graph[node]:
+        if not visited[neighbor]:
+          heapq.heappush(queue, (edge_weight, neighbor))
+    return cost if count == n else -1`,
+  cpp: `#include <vector>
+#include <queue>
+using namespace std;
+
+class Solution {
+public:
+  int primMST(int n, vector<vector<pair<int,int>>>& graph) {
+    vector<bool> visited(n, false);
+    priority_queue<pair<int,int>, vector<pair<int,int>>, greater<pair<int,int>>> queue;
+    queue.push({0, 0});
+    int cost = 0, count = 0;
+    while (!queue.empty() && count < n) {
+      auto [weight, node] = queue.top(); queue.pop();
+      if (visited[node]) continue;
+      visited[node] = true; cost += weight; count++;
+      for (auto [next, edgeWeight] : graph[node]) if (!visited[next]) queue.push({edgeWeight, next});
+    }
+    return count == n ? cost : -1;
+  }
+};`,
+});
+
+attachImplementations(bipartite, {
+  pseudocode: `color ← array filled with UNCOLORED
+FOR each node in graph:
+  IF uncolored: BFS from it with color 0
+  FOR each edge u-v: assign opposite color to uncolored v
+  IF colored v equals color[u]: RETURN false
+RETURN true`,
+  python: `from collections import deque
+
+class Solution:
+  def isBipartite(self, graph: list[list[int]]) -> bool:
+    color = [-1] * len(graph)
+    for start in range(len(graph)):
+      if color[start] != -1:
+        continue
+      color[start] = 0
+      queue = deque([start])
+      while queue:
+        node = queue.popleft()
+        for neighbor in graph[node]:
+          if color[neighbor] == -1:
+            color[neighbor] = 1 - color[node]
+            queue.append(neighbor)
+          elif color[neighbor] == color[node]:
+            return False
+    return True`,
+  cpp: `#include <vector>
+#include <queue>
+using namespace std;
+
+class Solution {
+public:
+  bool isBipartite(vector<vector<int>>& graph) {
+    vector<int> color(graph.size(), -1);
+    for (int start = 0; start < graph.size(); start++) {
+      if (color[start] != -1) continue;
+      queue<int> pending; pending.push(start); color[start] = 0;
+      while (!pending.empty()) {
+        int node = pending.front(); pending.pop();
+        for (int neighbor : graph[node]) {
+          if (color[neighbor] == -1) { color[neighbor] = 1 - color[node]; pending.push(neighbor); }
+          else if (color[neighbor] == color[node]) return false;
+        }
+      }
+    }
+    return true;
+  }
+};`,
+});
 
 export const graphSubPatterns = [dijkstra, bellmanFord, kruskal, prim, bipartite];
 

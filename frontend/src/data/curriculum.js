@@ -7,7 +7,7 @@ export const LEVELS = [
     title: 'Foundations',
     difficulty: 'Beginner',
     objective: 'Master fundamental data structures and basic problem-solving.',
-    patternIds: ['arrays', 'strings', 'hashing', 'prefix-sum', 'sorting', 'stack', 'queue-deque']
+    patternIds: ['arrays', 'strings', 'hashing', 'sorting', 'linked-lists',  'recursion', 'stack', 'queue-deque']
   },
   {
     id: 'level-2',
@@ -15,7 +15,7 @@ export const LEVELS = [
     title: 'Core Problem-Solving Patterns',
     difficulty: 'Beginner to Intermediate',
     objective: 'Learn reusable algorithmic patterns.',
-    patternIds: ['two-pointers', 'sliding-window', 'linked-lists', 'fast-slow', 'binary-search', 'intervals', 'recursion']
+    patternIds: ['two-pointers', 'sliding-window', 'prefix-sum', 'binary-search', 'fast-slow', 'intervals']
   },
   {
     id: 'level-3',
@@ -23,7 +23,7 @@ export const LEVELS = [
     title: 'Data Structures & Traversal',
     difficulty: 'Intermediate',
     objective: 'Understand advanced data structures and traversal techniques.',
-    patternIds: ['monotonic-stack', 'heap', 'bfs', 'dfs']
+    patternIds: ['monotonic-stack', 'heap', 'bfs', 'dfs', 'trees']
   },
   {
     id: 'level-4',
@@ -31,7 +31,7 @@ export const LEVELS = [
     title: 'Advanced Algorithms',
     difficulty: 'Advanced',
     objective: 'Solve complex algorithmic problems and state transitions.',
-    patternIds: ['graphs', 'topological-sort', 'union-find', 'greedy', 'backtracking', 'dynamic-programming', 'trie', 'bit-manipulation']
+    patternIds: ['graphs', 'advanced-graphs', 'topological-sort', 'union-find', 'greedy', 'backtracking', 'dynamic-programming', 'trie', 'bit-manipulation', 'math-geometry']
   },
   {
     id: 'level-5',
@@ -53,5 +53,6 @@ export const PREREQUISITES = {
   'backtracking': ['Recursion'],
   'dynamic-programming': ['Recursion', 'Arrays'],
   'union-find': ['Graphs', 'Hashing'],
-  'topological-sort': ['Graphs', 'Queue & Deque']
+  'topological-sort': ['Graphs', 'Queue & Deque'],
+  'trees': ['Recursion', 'Depth-First Search']
 };

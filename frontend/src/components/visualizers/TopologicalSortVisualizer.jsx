@@ -29,11 +29,30 @@ export default function TopologicalSortVisualizer({ state }) {
     </div>
   );
 
+  const renderMap = (map, label, highlightKey = null) => (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '20px' }}>
+      <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>{label}</div>
+      <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', justifyContent: 'center' }}>
+        {Object.entries(map).map(([key, value]) => (
+          <div key={key} style={{
+            minWidth: '48px', padding: '6px', textAlign: 'center',
+            background: key === highlightKey ? '#4299E1' : 'white',
+            color: key === highlightKey ? 'white' : '#2D3748',
+            border: '2px solid #CBD5E0', borderRadius: '4px', fontWeight: 'bold', fontSize: '0.85rem',
+          }}>
+            {key}: {value}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <div className="two-ptr-visualizer" style={{ padding: '20px 10px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       
       {/* In-Degree Display */}
-      {inDegree && renderArray(inDegree, 'In-Degree Array', current)}
+      {Array.isArray(inDegree) && renderArray(inDegree, 'In-Degree Array', current)}
+      {inDegree && !Array.isArray(inDegree) && renderMap(inDegree, 'In-Degree Map', current)}
 
       {/* DFS State Display */}
       {visited && path && (

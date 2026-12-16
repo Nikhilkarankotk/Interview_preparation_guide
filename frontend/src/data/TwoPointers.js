@@ -1,5 +1,5 @@
 // ============================================================
-// OPPOSITE ENDS — Two Sum II
+// OPPOSITE ENDS — Two Sum II & Container With Most Water
 // ============================================================
 export const oppositeEnds = {
   id: 'opposite-ends',
@@ -11,13 +11,14 @@ export const oppositeEnds = {
 
   coreConcept: {
     what: 'Two pointers start at the extreme ends of a sorted array and walk toward each other.',
-    why: 'Because the array is sorted, the Left pointer holds the smallest available number, and the Right pointer holds the largest. If the sum is too small, only the smallest number is holding us back. If the sum is too big, only the largest number is holding us back. This lets us eliminate one number per step.',
+    why: 'Because the array is sorted, the Left pointer holds the smallest available number, and the Right pointer holds the largest. If the sum is too small, only the smallest number is holding us back. If the sum is too big, only the largest number is holding us back. This monotonicity lets us eliminate one number per step, reducing an O(N²) search space to O(N).',
     when: 'Sorted input + a pair relationship (sum, difference, area, palindrome).',
     properties: [
       'Requires sorted or monotone-comparable input.',
       'Loop condition is strict L < R (never ≤).',
       'On non-match, exactly ONE pointer moves.',
       'Zero backtracking — every elimination is permanent.',
+      'The invariant is: the answer, if it exists, lies within [L, R].',
     ],
   },
 
@@ -26,7 +27,7 @@ export const oppositeEnds = {
       'The array is explicitly stated to be sorted.',
       '"Find a pair that sums to target."',
       'Finding a palindrome (checking characters from both ends).',
-      'Maximizing area/water between two lines (Container With Most Water).'
+      'Maximizing area/water between two lines (Container With Most Water).',
     ],
     inputs: ['Sorted Array', 'String with symmetric structure'],
     constraints: ['Must use O(1) extra space', 'N is up to 10⁵ (rules out O(N²))'],
@@ -107,7 +108,24 @@ export const oppositeEnds = {
     },
   ],
 
-  javaCode: `import java.util.Arrays;
+  pseudocode: `FUNCTION twoSum(numbers, target):
+    left ← 0
+    right ← length(numbers) - 1
+
+    WHILE left < right:
+        currentSum ← numbers[left] + numbers[right]
+
+        IF currentSum == target:
+            RETURN [left + 1, right + 1]  // 1-based indexing
+        ELSE IF currentSum < target:
+            left ← left + 1   // Sum too small, need a larger value
+        ELSE:
+            right ← right - 1 // Sum too large, need a smaller value
+
+    RETURN [-1, -1]`,
+
+  implementations: {
+    java: `import java.util.Arrays;
 
 public class TwoSumII {
     public int[] twoSum(int[] numbers, int target) {
@@ -118,16 +136,55 @@ public class TwoSumII {
             int sum = numbers[left] + numbers[right];
 
             if (sum == target) {
-                return new int[]{left + 1, right + 1}; // 1-indexed
+                return new int[]{left + 1, right + 1};
             } else if (sum < target) {
-                left++;   // Too small, discard the smallest number
+                left++;
             } else {
-                right--;  // Too large, discard the largest number
+                right--;
             }
         }
         return new int[]{-1, -1};
     }
 }`,
+    python: `class Solution:
+    def twoSum(self, numbers: list[int], target: int) -> list[int]:
+        left, right = 0, len(numbers) - 1
+
+        while left < right:
+            current_sum = numbers[left] + numbers[right]
+
+            if current_sum == target:
+                return [left + 1, right + 1]
+            elif current_sum < target:
+                left += 1
+            else:
+                right -= 1
+
+        return [-1, -1]`,
+    cpp: `#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& numbers, int target) {
+        int left = 0;
+        int right = numbers.size() - 1;
+
+        while (left < right) {
+            int sum = numbers[left] + numbers[right];
+
+            if (sum == target) {
+                return {left + 1, right + 1};
+            } else if (sum < target) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        return {-1, -1};
+    }
+};`,
+  },
 
   javaExplanation: [
     { line: 'int left = 0; int right = numbers.length - 1;', note: 'Point to the smallest and largest elements.' },
@@ -154,6 +211,7 @@ public class TwoSumII {
     { title: 'Using while (left <= right)', detail: 'If left == right, you are comparing an element with itself, which violates the pair rule. Always use strict <.' },
     { title: 'Moving both pointers at once', detail: 'Only move the pointer that is responsible for the sum being wrong. Move left if too small, move right if too big.' },
     { title: 'Forgetting to sort', detail: 'If the input is not sorted, this logic is completely invalid. You must either sort it first (O(N log N)) or use a Hash Map.' },
+    { title: 'Missing the greedy proof for Container With Most Water', detail: 'When maximizing area, moving the shorter wall inward is safe because the height limiter cannot increase, and width always decreases. Moving the taller wall can only miss potentially better areas.' },
   ],
 
   interviewQuestions: [
@@ -162,6 +220,7 @@ public class TwoSumII {
     { level: 'Medium', title: 'Two Sum II - Input Array Is Sorted', url: 'https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/' },
     { level: 'Medium', title: 'Container With Most Water', url: 'https://leetcode.com/problems/container-with-most-water/' },
     { level: 'Hard', title: 'Trapping Rain Water', url: 'https://leetcode.com/problems/trapping-rain-water/' },
+    { level: 'Medium', title: 'Boats to Save People', url: 'https://leetcode.com/problems/boats-to-save-people/' },
   ],
 
   quickRevision: [
@@ -170,11 +229,12 @@ public class TwoSumII {
     'Sum < target → L++ (discard smallest)',
     'Sum > target → R-- (discard largest)',
     'Sum == target → Return.',
+    'For area problems, move the pointer at the shorter line.',
   ],
 };
 
 // ============================================================
-// SAME DIRECTION — Remove Duplicates
+// SAME DIRECTION — Remove Duplicates (In-Place Compaction)
 // ============================================================
 export const sameDirection = {
   id: 'same-direction',
@@ -278,7 +338,20 @@ export const sameDirection = {
     },
   ],
 
-  javaCode: `public class RemoveDuplicates {
+  pseudocode: `FUNCTION removeDuplicates(nums):
+    IF length(nums) == 0:
+        RETURN 0
+
+    slow ← 0
+    FOR fast ← 1 TO length(nums) - 1:
+        IF nums[fast] != nums[slow]:
+            slow ← slow + 1
+            nums[slow] ← nums[fast]
+
+    RETURN slow + 1`,
+
+  implementations: {
+    java: `public class RemoveDuplicates {
     public int removeDuplicates(int[] nums) {
         if (nums.length == 0) return 0;
 
@@ -292,6 +365,37 @@ export const sameDirection = {
         return slow + 1;
     }
 }`,
+    python: `class Solution:
+    def removeDuplicates(self, nums: list[int]) -> int:
+        if not nums:
+            return 0
+
+        slow = 0
+        for fast in range(1, len(nums)):
+            if nums[fast] != nums[slow]:
+                slow += 1
+                nums[slow] = nums[fast]
+
+        return slow + 1`,
+    cpp: `#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    int removeDuplicates(vector<int>& nums) {
+        if (nums.empty()) return 0;
+
+        int slow = 0;
+        for (int fast = 1; fast < nums.size(); fast++) {
+            if (nums[fast] != nums[slow]) {
+                slow++;
+                nums[slow] = nums[fast];
+            }
+        }
+        return slow + 1;
+    }
+};`,
+  },
 
   javaExplanation: [
     { line: 'int slow = 0;', note: 'The write head. Points to the last unique element written.' },
@@ -318,6 +422,7 @@ export const sameDirection = {
     { title: 'Returning slow instead of slow + 1', detail: 'slow is a 0-based index. The total count of unique elements is slow + 1.' },
     { title: 'Starting fast at 0', detail: 'If you start fast at 0, nums[fast] == nums[slow] on the first iteration. Start fast at 1.' },
     { title: 'Using fast++ inside the if block', detail: 'The for-loop handles fast++. You only increment slow when you find a unique element.' },
+    { title: 'Using ArrayList.remove(i)', detail: 'Shifting elements on every removal is O(N²). Always use the write-pointer technique for O(N) compaction.' },
   ],
 
   interviewQuestions: [
@@ -325,6 +430,7 @@ export const sameDirection = {
     { level: 'Easy', title: 'Remove Element', url: 'https://leetcode.com/problems/remove-element/' },
     { level: 'Easy', title: 'Move Zeroes', url: 'https://leetcode.com/problems/move-zeroes/' },
     { level: 'Medium', title: 'Remove Duplicates from Sorted Array II', url: 'https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/' },
+    { level: 'Easy', title: 'Merge Sorted Array', url: 'https://leetcode.com/problems/merge-sorted-array/' },
   ],
 
   quickRevision: [
@@ -336,7 +442,7 @@ export const sameDirection = {
 };
 
 // ============================================================
-// DUTCH NATIONAL FLAG — Sort Colors
+// DUTCH NATIONAL FLAG — Sort Colors (3-Way Partition)
 // ============================================================
 export const dutchFlag = {
   id: 'dutch-flag',
@@ -354,6 +460,7 @@ export const dutchFlag = {
       'Regions: [0..lo-1] are small, [lo..mid-1] are equal, [mid..hi] are unknown, [hi+1..end] are large.',
       'lo and hi mark the boundaries. mid is the explorer.',
       'Do NOT advance mid when swapping with hi.',
+      'This is the 3-way partition used in QuickSort to handle duplicate pivots efficiently.',
     ],
   },
 
@@ -460,11 +567,28 @@ export const dutchFlag = {
     },
   ],
 
-  javaCode: `public class SortColors {
+  pseudocode: `FUNCTION sortColors(nums):
+    lo ← 0
+    mid ← 0
+    hi ← length(nums) - 1
+    pivot ← 1
+
+    WHILE mid <= hi:
+        IF nums[mid] < pivot:
+            SWAP(nums[lo], nums[mid])
+            lo ← lo + 1
+            mid ← mid + 1
+        ELSE IF nums[mid] == pivot:
+            mid ← mid + 1
+        ELSE:
+            SWAP(nums[mid], nums[hi])
+            hi ← hi - 1
+            // DO NOT increment mid here!`,
+
+  implementations: {
+    java: `public class SortColors {
     public void sortColors(int[] nums) {
-        int lo = 0;
-        int mid = 0;
-        int hi = nums.length - 1;
+        int lo = 0, mid = 0, hi = nums.length - 1;
         int pivot = 1;
 
         while (mid <= hi) {
@@ -477,7 +601,6 @@ export const dutchFlag = {
             } else {
                 swap(nums, mid, hi);
                 hi--;
-                // Do NOT mid++ here!
             }
         }
     }
@@ -485,6 +608,45 @@ export const dutchFlag = {
         int tmp = a[i]; a[i] = a[j]; a[j] = tmp;
     }
 }`,
+    python: `class Solution:
+    def sortColors(self, nums: list[int]) -> None:
+        lo, mid, hi = 0, 0, len(nums) - 1
+        pivot = 1
+
+        while mid <= hi:
+            if nums[mid] < pivot:
+                nums[lo], nums[mid] = nums[mid], nums[lo]
+                lo += 1
+                mid += 1
+            elif nums[mid] == pivot:
+                mid += 1
+            else:
+                nums[mid], nums[hi] = nums[hi], nums[mid]
+                hi -= 1`,
+    cpp: `#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    void sortColors(vector<int>& nums) {
+        int lo = 0, mid = 0, hi = nums.size() - 1;
+        int pivot = 1;
+
+        while (mid <= hi) {
+            if (nums[mid] < pivot) {
+                swap(nums[lo], nums[mid]);
+                lo++;
+                mid++;
+            } else if (nums[mid] == pivot) {
+                mid++;
+            } else {
+                swap(nums[mid], nums[hi]);
+                hi--;
+            }
+        }
+    }
+};`,
+  },
 
   javaExplanation: [
     { line: 'int lo = 0, mid = 0, hi = nums.length - 1;', note: 'Setup the three pointer boundaries.' },
@@ -510,6 +672,7 @@ export const dutchFlag = {
   commonMistakes: [
     { title: 'mid++ after swap(mid, hi)', detail: 'When you swap with hi, the new element at mid came from the end of the array. It hasn\'t been checked yet. If you increment mid, you skip it.' },
     { title: 'while (mid < hi)', detail: 'Must use <= because when mid == hi, there is one element left to inspect.' },
+    { title: 'Using counting sort instead', detail: 'Counting sort requires two passes (count, then place). The Dutch Flag does it in one pass, making it strictly more efficient for the 3-value case.' },
   ],
 
   interviewQuestions: [
@@ -529,7 +692,7 @@ export const dutchFlag = {
 };
 
 // ============================================================
-// MULTI-POINTER — 3Sum
+// MULTI-POINTER — 3Sum / 4Sum / k-Sum
 // ============================================================
 export const multiPointer = {
   id: 'multi-pointer',
@@ -547,6 +710,7 @@ export const multiPointer = {
       'Requires sorting for both logic and deduplication.',
       'Must handle duplicate values aggressively at every level.',
       'The inner loop is always standard Opposite Ends.',
+      'The recursive template reduces 4Sum → 3Sum → 2Sum.',
     ],
   },
 
@@ -640,7 +804,37 @@ export const multiPointer = {
     },
   ],
 
-  javaCode: `import java.util.*;
+  pseudocode: `FUNCTION threeSum(nums):
+    SORT(nums)
+    result ← empty list
+
+    FOR i ← 0 TO length(nums) - 3:
+        IF i > 0 AND nums[i] == nums[i - 1]:
+            CONTINUE  // Skip duplicate anchors
+
+        left ← i + 1
+        right ← length(nums) - 1
+
+        WHILE left < right:
+            sum ← nums[i] + nums[left] + nums[right]
+
+            IF sum == 0:
+                APPEND [nums[i], nums[left], nums[right]] TO result
+                WHILE left < right AND nums[left] == nums[left + 1]:
+                    left ← left + 1
+                WHILE left < right AND nums[right] == nums[right - 1]:
+                    right ← right - 1
+                left ← left + 1
+                right ← right - 1
+            ELSE IF sum < 0:
+                left ← left + 1
+            ELSE:
+                right ← right - 1
+
+    RETURN result`,
+
+  implementations: {
+    java: `import java.util.*;
 
 public class ThreeSum {
     public List<List<Integer>> threeSum(int[] nums) {
@@ -648,7 +842,7 @@ public class ThreeSum {
         List<List<Integer>> result = new ArrayList<>();
 
         for (int i = 0; i < nums.length - 2; i++) {
-            if (i > 0 && nums[i] == nums[i - 1]) continue; // Skip dup anchor
+            if (i > 0 && nums[i] == nums[i - 1]) continue;
 
             int left = i + 1;
             int right = nums.length - 1;
@@ -658,8 +852,8 @@ public class ThreeSum {
 
                 if (sum == 0) {
                     result.add(Arrays.asList(nums[i], nums[left], nums[right]));
-                    while (left < right && nums[left] == nums[left + 1]) left++; // Skip dup L
-                    while (left < right && nums[right] == nums[right - 1]) right--; // Skip dup R
+                    while (left < right && nums[left] == nums[left + 1]) left++;
+                    while (left < right && nums[right] == nums[right - 1]) right--;
                     left++;
                     right--;
                 } else if (sum < 0) {
@@ -672,6 +866,70 @@ public class ThreeSum {
         return result;
     }
 }`,
+    python: `class Solution:
+    def threeSum(self, nums: list[int]) -> list[list[int]]:
+        nums.sort()
+        result = []
+
+        for i in range(len(nums) - 2):
+            if i > 0 and nums[i] == nums[i - 1]:
+                continue
+
+            left, right = i + 1, len(nums) - 1
+
+            while left < right:
+                total = nums[i] + nums[left] + nums[right]
+
+                if total == 0:
+                    result.append([nums[i], nums[left], nums[right]])
+                    while left < right and nums[left] == nums[left + 1]:
+                        left += 1
+                    while left < right and nums[right] == nums[right - 1]:
+                        right -= 1
+                    left += 1
+                    right -= 1
+                elif total < 0:
+                    left += 1
+                else:
+                    right -= 1
+
+        return result`,
+    cpp: `#include <vector>
+#include <algorithm>
+using namespace std;
+
+class Solution {
+public:
+    vector<vector<int>> threeSum(vector<int>& nums) {
+        sort(nums.begin(), nums.end());
+        vector<vector<int>> result;
+
+        for (int i = 0; i < (int)nums.size() - 2; i++) {
+            if (i > 0 && nums[i] == nums[i - 1]) continue;
+
+            int left = i + 1;
+            int right = nums.size() - 1;
+
+            while (left < right) {
+                int sum = nums[i] + nums[left] + nums[right];
+
+                if (sum == 0) {
+                    result.push_back({nums[i], nums[left], nums[right]});
+                    while (left < right && nums[left] == nums[left + 1]) left++;
+                    while (left < right && nums[right] == nums[right - 1]) right--;
+                    left++;
+                    right--;
+                } else if (sum < 0) {
+                    left++;
+                } else {
+                    right--;
+                }
+            }
+        }
+        return result;
+    }
+};`,
+  },
 
   javaExplanation: [
     { line: 'Arrays.sort(nums);', note: 'Mandatory. Enables Opposite Ends and makes duplicate skipping easy.' },
@@ -698,6 +956,7 @@ public class ThreeSum {
   commonMistakes: [
     { title: 'Missing any of the 3 dedup checks', detail: 'You must dedup the anchor (i), the left pointer, and the right pointer. If you miss one, you will output duplicate triplets.' },
     { title: 'Forgetting to sort', detail: 'Without sorting, Opposite Ends will not work, and you cannot skip duplicates.' },
+    { title: 'Not extending to k-Sum', detail: '3Sum is a special case of k-Sum. For 4Sum, you add another anchor loop (j) and skip duplicates for j (if j > i+1 && nums[j] == nums[j-1]).' },
   ],
 
   interviewQuestions: [
@@ -716,24 +975,289 @@ public class ThreeSum {
   ],
 };
 
-export const twoPointerSubPatterns = [oppositeEnds, sameDirection, dutchFlag, multiPointer];
+// ============================================================
+// FAST & SLOW POINTERS — Floyd's Cycle Detection
+// ============================================================
+export const fastSlow = {
+  id: 'fast-slow',
+  patternId: 'two-pointers',
+  title: 'Fast & Slow Pointers',
+  subtitle: "Floyd's Cycle Detection & Middle Finding",
+  type: 'fast-slow',
+  difficulty: 'Medium',
+
+  coreConcept: {
+    what: 'Two pointers start at the same position. Fast moves two steps for every one step of Slow.',
+    why: 'In a cycle, Fast will eventually "lap" Slow, proving a loop exists without using extra memory (O(1) space). If there is no cycle, Fast reaches the end, and Slow naturally ends up at the middle of the list. It transforms a space problem (tracking visited nodes) into a geometric problem (relative speed).',
+    when: 'Linked List cycle detection, finding the middle node, or any "functional graph" (e.g., Happy Number, where each number points to its next transformation).',
+    properties: [
+      'Fast moves 2x, Slow moves 1x.',
+      'If there is a cycle, they will meet inside the cycle.',
+      'When Fast reaches the end, Slow is exactly at the middle.',
+      'After a meeting, resetting one pointer to the head and moving both at 1x finds the cycle start.',
+    ],
+  },
+
+  patternRecognition: {
+    clues: [
+      'You need to detect a cycle in a linked list or a sequence.',
+      'You need to find the middle node without knowing the length.',
+      'The problem involves finding the k-th node from the end.',
+      'The problem involves a functional graph (e.g., number transformation sequences).',
+    ],
+    inputs: ['Linked List', 'Array acting as a functional graph'],
+    constraints: ['Must use O(1) extra space'],
+  },
+
+  steps: [
+    {
+      id: 0,
+      title: 'Setup: The Race Begins',
+      explanation: 'Scenario: A distributed system tracks message IDs in a linked list. A cycle indicates a routing loop. List: [1 -> 2 -> 3 -> 4 -> 5 -> 3 (cycle back to node 3)]. Slow (S) and Fast (F) both start at head (1). S moves 1 step, F moves 2 steps. S goes to 2, F goes to 3. No meeting yet.',
+      state: {
+        array: [1, 2, 3, 4, 5], slow: 0, fast: 2,
+        highlighted: { 0: 'window', 1: 'slow', 2: 'fast' },
+        action: 'S moves 1, F moves 2. No meet.',
+        found: false,
+      },
+    },
+    {
+      id: 1,
+      title: 'Fast Advances',
+      explanation: 'S moves to 3, F moves to 5. Still no meet. F is pulling ahead, but because of the cycle (5 points back to 3), F will eventually wrap around.',
+      state: {
+        array: [1, 2, 3, 4, 5], slow: 2, fast: 4,
+        highlighted: { 0: 'discarded', 1: 'discarded', 2: 'slow', 3: 'discarded', 4: 'fast' },
+        action: 'S moves 1, F moves 2. No meet.',
+        found: false,
+      },
+    },
+    {
+      id: 2,
+      title: 'The Meet',
+      explanation: 'S moves to 4, F wraps around from 5 to 3, then to 4. F has lapped S — they meet at node 4. This meeting is the mathematical proof that a cycle exists. If there were no cycle, F would have hit null and exited.',
+      state: {
+        array: [1, 2, 3, 4, 5], slow: 3, fast: 3,
+        highlighted: { 0: 'discarded', 1: 'discarded', 2: 'discarded', 3: 'match', 4: 'discarded' },
+        action: '🎯 S and F meet at node 4. Cycle detected!',
+        found: true,
+      },
+    },
+  ],
+
+  pseudocode: `FUNCTION hasCycle(head):
+    IF head == null OR head.next == null:
+        RETURN false
+
+    slow ← head
+    fast ← head
+
+    WHILE fast != null AND fast.next != null:
+        slow ← slow.next
+        fast ← fast.next.next
+
+        IF slow == fast:
+            RETURN true   // Cycle detected
+
+    RETURN false          // Reached end, no cycle`,
+
+  implementations: {
+    java: `public class Solution {
+    public boolean hasCycle(ListNode head) {
+        if (head == null || head.next == null) return false;
+
+        ListNode slow = head;
+        ListNode fast = head;
+
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+
+            if (slow == fast) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public ListNode middleNode(ListNode head) {
+        ListNode slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        return slow;
+    }
+
+    public ListNode detectCycle(ListNode head) {
+        ListNode slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) {
+                slow = head;
+                while (slow != fast) {
+                    slow = slow.next;
+                    fast = fast.next;
+                }
+                return slow;
+            }
+        }
+        return null;
+    }
+}`,
+    python: `class Solution:
+    def hasCycle(self, head: ListNode) -> bool:
+        if not head or not head.next:
+            return False
+
+        slow = fast = head
+
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+
+            if slow == fast:
+                return True
+
+        return False
+
+    def middleNode(self, head: ListNode) -> ListNode:
+        slow = fast = head
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+        return slow
+
+    def detectCycle(self, head: ListNode) -> ListNode:
+        slow = fast = head
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+            if slow == fast:
+                slow = head
+                while slow != fast:
+                    slow = slow.next
+                    fast = fast.next
+                return slow
+        return None`,
+    cpp: `class Solution {
+public:
+    bool hasCycle(ListNode *head) {
+        if (head == nullptr || head->next == nullptr) return false;
+
+        ListNode *slow = head;
+        ListNode *fast = head;
+
+        while (fast != nullptr && fast->next != nullptr) {
+            slow = slow->next;
+            fast = fast->next->next;
+
+            if (slow == fast) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    ListNode *middleNode(ListNode *head) {
+        ListNode *slow = head, *fast = head;
+        while (fast != nullptr && fast->next != nullptr) {
+            slow = slow->next;
+            fast = fast->next->next;
+        }
+        return slow;
+    }
+
+    ListNode *detectCycle(ListNode *head) {
+        ListNode *slow = head, *fast = head;
+        while (fast != nullptr && fast->next != nullptr) {
+            slow = slow->next;
+            fast = fast->next->next;
+            if (slow == fast) {
+                slow = head;
+                while (slow != fast) {
+                    slow = slow->next;
+                    fast = fast->next;
+                }
+                return slow;
+            }
+        }
+        return nullptr;
+    }
+};`,
+  },
+
+  javaExplanation: [
+    { line: 'while (fast != null && fast.next != null)', note: 'Fast must have two valid steps to take. If either is null, we have reached the end.' },
+    { line: 'slow = slow.next; fast = fast.next.next;', note: 'The speed differential. Fast gains 1 step per iteration.' },
+    { line: 'if (slow == fast)', note: 'They met inside the cycle. Return true for detection.' },
+    { line: 'slow = head; while (slow != fast)', note: 'To find the cycle start, reset slow to the head. Move both at 1x speed until they meet. They will meet at the cycle entry point.' },
+    { line: 'return slow; (in middleNode)', note: 'When fast reaches the end, slow has traversed exactly half the list.' },
+  ],
+
+  complexity: {
+    time: 'O(N)',
+    space: 'O(1)',
+    aux: 'O(1)',
+    explanation: 'The fast pointer traverses the list at most twice before either reaching the end or meeting the slow pointer. No extra memory is allocated.',
+  },
+
+  bruteForce: {
+    time: 'O(N)',
+    space: 'O(N)',
+    note: 'Using a HashSet to store visited nodes. Works, but violates the O(1) space constraint commonly required in interviews.',
+  },
+
+  commonMistakes: [
+    { title: 'Checking slow == fast before advancing', detail: 'They start at the same node. You must advance them first inside the loop, or start fast at head.next.' },
+    { title: 'Not checking fast != null && fast.next != null', detail: 'If fast is null, fast.next throws a NullPointerException. Always guard both conditions.' },
+    { title: 'Confusing cycle detection with cycle start', detail: 'Meeting proves a cycle exists. Finding the start requires resetting one pointer to the head and moving both at 1x.' },
+  ],
+
+  interviewQuestions: [
+    { level: 'Easy', title: 'Linked List Cycle', url: 'https://leetcode.com/problems/linked-list-cycle/' },
+    { level: 'Medium', title: 'Linked List Cycle II', url: 'https://leetcode.com/problems/linked-list-cycle-ii/' },
+    { level: 'Easy', title: 'Middle of the Linked List', url: 'https://leetcode.com/problems/middle-of-the-linked-list/' },
+    { level: 'Easy', title: 'Happy Number', url: 'https://leetcode.com/problems/happy-number/' },
+    { level: 'Medium', title: 'Find the Duplicate Number', url: 'https://leetcode.com/problems/find-the-duplicate-number/' },
+    { level: 'Medium', title: 'Palindrome Linked List', url: 'https://leetcode.com/problems/palindrome-linked-list/' },
+  ],
+
+  quickRevision: [
+    'slow += 1, fast += 2.',
+    'Loop while fast != null && fast.next != null.',
+    'Meet → cycle exists.',
+    'Reset slow to head to find cycle start.',
+    'Fast reaches end → slow is at middle.',
+  ],
+};
+
+export const twoPointerSubPatterns = [
+  oppositeEnds,
+  sameDirection,
+  dutchFlag,
+  multiPointer,
+  fastSlow,
+];
 
 export const twoPointerOverview = {
   id: 'two-pointers',
   title: 'Two Pointers',
   subtitle: 'Eliminate whole rows of the N² search space with one comparison',
   introduction:
-    'Two pointers is not one algorithm — it is a family of strategies unified by one idea: two index references walk a monotone array, and each comparison eliminates an entire family of candidates. Master the four sub-patterns and every pair-sum, in-place, and partition problem collapses into the same skeleton.',
+    'Two pointers is not one algorithm — it is a family of strategies unified by one idea: two index references walk a monotone array (or linked list), and each comparison eliminates an entire family of candidates. Whether you are converging from opposite ends, packing an array in-place, partitioning into three bands, or chasing a cycle at different speeds, the underlying invariant is the same: a monotone decision that proves which direction is safe to move.',
   coreConcept: {
     what: 'Two index references moving through a sequence with a monotone invariant.',
-    why: 'An O(N²) pair search becomes O(N) — one comparison eliminates a whole row or column of the pair matrix.',
-    when: 'Sorted input + pair question · in-place modification · three-way partition · k-sum.',
+    why: 'An O(N²) pair search becomes O(N) — one comparison eliminates a whole row or column of the pair matrix. In linked lists, a speed differential finds cycles or midpoints without extra memory.',
+    when: 'Sorted input + pair question · in-place modification · three-way partition · k-sum · cycle detection.',
   },
   whenToUse: [
     'Input is sorted / monotonic and the question is about a pair relationship.',
     'You must modify the array in place with O(1) memory.',
     'You need to partition into 3 ordered groups.',
     'The problem asks for k-tuples summing to a target.',
+    'You need to detect a cycle or find a midpoint in a linked structure.',
   ],
   recognitionClues: [
     '"Two elements whose sum is ..."',
@@ -742,25 +1266,30 @@ export const twoPointerOverview = {
     '"Triplets / quadruplets summing to target"',
     '"Max area / water between two lines"',
     '"Palindrome / mirror equality"',
+    '"Detect a cycle / find the middle node"',
+    '"Kth node from the end"',
   ],
   importantProperties: [
     'Loop condition is usually strict (L < R).',
-    'On non-match, exactly ONE pointer moves.',
+    'On non-match, exactly ONE pointer moves (except in Fast & Slow, where both move but at different rates).',
     'Pointers never reverse direction.',
     'Every elimination is provably permanent — no backtracking.',
     'Extra state (e.g. leftMax / rightMax) can extend opposite-ends to relational invariants.',
+    'For linked lists, fast moves 2x and slow moves 1x.',
   ],
   comparison: [
     { aspect: 'Opposite Ends', when: 'Sorted + pair-sum', time: 'O(N)', space: 'O(1)' },
     { aspect: 'Same Direction', when: 'In-place compaction', time: 'O(N)', space: 'O(1)' },
     { aspect: 'Dutch Flag', when: 'Three-way partition', time: 'O(N)', space: 'O(1)' },
     { aspect: 'Multi-Pointer', when: 'k-sum (k ≥ 3)', time: 'O(N^{k−1})', space: 'O(1)' },
+    { aspect: 'Fast & Slow', when: 'Cycle / middle (Linked List)', time: 'O(N)', space: 'O(1)' },
   ],
   commonMistakes: [
     { title: 'Infinite loop', detail: 'A branch without L++ or R-- hangs forever.' },
     { title: 'Missing sort', detail: 'Opposite-ends requires sorted input — silently wrong otherwise.' },
     { title: 'Missing dedup', detail: 'In 3Sum, all three dedup skips are required.' },
     { title: 'mid++ after swap(mid, hi)', detail: 'Dutch-flag classic bug — value from hi is unexplored.' },
+    { title: 'Not guarding fast.next', detail: 'In Fast & Slow, fast.next may be null. Always check fast != null && fast.next != null.' },
   ],
   interviewQuestions: [
     { level: 'Easy', title: 'Valid Palindrome', url: 'https://leetcode.com/problems/valid-palindrome/' },
@@ -768,5 +1297,7 @@ export const twoPointerOverview = {
     { level: 'Medium', title: '3Sum', url: 'https://leetcode.com/problems/3sum/' },
     { level: 'Medium', title: 'Container With Most Water', url: 'https://leetcode.com/problems/container-with-most-water/' },
     { level: 'Hard', title: 'Trapping Rain Water', url: 'https://leetcode.com/problems/trapping-rain-water/' },
+    { level: 'Easy', title: 'Linked List Cycle', url: 'https://leetcode.com/problems/linked-list-cycle/' },
+    { level: 'Medium', title: 'Middle of the Linked List', url: 'https://leetcode.com/problems/middle-of-the-linked-list/' },
   ],
 };

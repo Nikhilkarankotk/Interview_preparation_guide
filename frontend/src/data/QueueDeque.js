@@ -1,3 +1,5 @@
+import { attachImplementations } from './attachImplementations';
+
 // ============================================================
 // BASIC QUEUE — The Ticket Line
 // ============================================================
@@ -475,6 +477,137 @@ export const circularQueue = {
     'Track size to distinguish full vs empty.',
   ],
 };
+
+attachImplementations(basicQueue, {
+  pseudocode: `ENQUEUE(x): add x to back
+DEQUEUE(): remove and return front, or report empty
+PEEK(): return front without removing
+IS_EMPTY(): return whether size is zero`,
+  python: `from collections import deque
+
+class Queue:
+  def __init__(self):
+    self.items = deque()
+  def enqueue(self, value):
+    self.items.append(value)
+  def dequeue(self):
+    return self.items.popleft() if self.items else None
+  def peek(self):
+    return self.items[0] if self.items else None
+  def is_empty(self):
+    return not self.items`,
+  cpp: `#include <queue>
+using namespace std;
+
+class QueueExample {
+  queue<int> items;
+public:
+  void enqueue(int value) { items.push(value); }
+  bool isEmpty() const { return items.empty(); }
+  int peek() const { return items.empty() ? -1 : items.front(); }
+  int dequeue() {
+    if (items.empty()) return -1;
+    int value = items.front(); items.pop(); return value;
+  }
+};`,
+});
+
+attachImplementations(monotonicDeque, {
+  pseudocode: `deque ← empty deque of indices
+FOR i from 0 to N - 1:
+  remove front indices outside current window
+  remove back indices whose values are smaller than nums[i]
+  append i
+  IF window is full: append nums[deque.front] to result
+RETURN result`,
+  python: `from collections import deque
+
+class Solution:
+  def maxSlidingWindow(self, nums: list[int], k: int) -> list[int]:
+    if k <= 0 or k > len(nums):
+      return []
+    candidates, result = deque(), []
+    for index, value in enumerate(nums):
+      while candidates and candidates[0] <= index - k:
+        candidates.popleft()
+      while candidates and nums[candidates[-1]] < value:
+        candidates.pop()
+      candidates.append(index)
+      if index >= k - 1:
+        result.append(nums[candidates[0]])
+    return result`,
+  cpp: `#include <vector>
+#include <deque>
+using namespace std;
+
+class Solution {
+public:
+  vector<int> maxSlidingWindow(vector<int>& nums, int k) {
+    vector<int> result;
+    if (k <= 0 || k > nums.size()) return result;
+    deque<int> candidates;
+    for (int i = 0; i < nums.size(); i++) {
+      while (!candidates.empty() && candidates.front() <= i - k) candidates.pop_front();
+      while (!candidates.empty() && nums[candidates.back()] < nums[i]) candidates.pop_back();
+      candidates.push_back(i);
+      if (i >= k - 1) result.push_back(nums[candidates.front()]);
+    }
+    return result;
+  }
+};`,
+});
+
+attachImplementations(circularQueue, {
+  pseudocode: `INITIALIZE data[K], head=0, tail=0, size=0
+ENQUEUE(x): if size==K return false; data[tail]=x; tail=(tail+1)%K; size++; return true
+DEQUEUE(): if size==0 return false; head=(head+1)%K; size--; return true
+FRONT/REAR use head and (tail-1+K)%K when nonempty`,
+  python: `class MyCircularQueue:
+  def __init__(self, k: int):
+    self.data = [0] * k
+    self.capacity = k
+    self.head = self.tail = self.size = 0
+  def enQueue(self, value: int) -> bool:
+    if self.size == self.capacity: return False
+    self.data[self.tail] = value
+    self.tail = (self.tail + 1) % self.capacity
+    self.size += 1
+    return True
+  def deQueue(self) -> bool:
+    if self.size == 0: return False
+    self.head = (self.head + 1) % self.capacity
+    self.size -= 1
+    return True
+  def Front(self) -> int:
+    return -1 if self.size == 0 else self.data[self.head]
+  def Rear(self) -> int:
+    return -1 if self.size == 0 else self.data[(self.tail - 1) % self.capacity]
+  def isEmpty(self) -> bool: return self.size == 0
+  def isFull(self) -> bool: return self.size == self.capacity`,
+  cpp: `#include <vector>
+using namespace std;
+
+class MyCircularQueue {
+  vector<int> data;
+  int head = 0, tail = 0, size = 0;
+public:
+  MyCircularQueue(int k) : data(k), capacity(k) {}
+  bool enQueue(int value) {
+    if (isFull()) return false;
+    data[tail] = value; tail = (tail + 1) % capacity; size++; return true;
+  }
+  bool deQueue() {
+    if (isEmpty()) return false;
+    head = (head + 1) % capacity; size--; return true;
+  }
+  int Front() { return isEmpty() ? -1 : data[head]; }
+  int Rear() { return isEmpty() ? -1 : data[(tail - 1 + capacity) % capacity]; }
+  bool isEmpty() { return size == 0; }
+  bool isFull() { return size == capacity; }
+private:
+  int capacity;
+};`,
+});
 
 export const queueDequeSubPatterns = [basicQueue, monotonicDeque, circularQueue];
 

@@ -12,6 +12,7 @@ import { stackOverview, stackSubPatterns } from '../data/Stack';
 import { monotonicStackOverview, monotonicStackSubPatterns } from '../data/MonotonicStack';
 import { bfsOverview, bfsSubPatterns } from '../data/Bfs';
 import { dfsOverview, dfsSubPatterns } from '../data/Dfs';
+import { treesOverview, treesSubPatterns } from '../data/Trees';
 import { backtrackingOverview, backtrackingSubPatterns } from '../data/Backtracking'; 
 import { heapOverview, heapSubPatterns } from '../data/Heap'; 
 import { greedyOverview, greedySubPatterns } from '../data/Greedy';
@@ -29,6 +30,8 @@ import { queueDequeOverview, queueDequeSubPatterns } from '../data/QueueDeque';
 import { arraysOverview, arraysSubPatterns } from '../data/Arrays'; 
 import { stringsOverview, stringsSubPatterns } from '../data/Strings';
 import { advancedDSOverview, advancedDSSubPatterns } from '../data/AdvancedDS'; 
+import { mathGeometryOverview, mathGeometrySubPatterns } from '../data/MathGeometry';
+import { advancedGraphOverview, advancedGraphSubPatterns } from '../data/AdvancedGraphs';
 
 export default function PatternPage({ patternId, navigateTo, progress }) {
   let overview, subPatterns;
@@ -44,6 +47,7 @@ export default function PatternPage({ patternId, navigateTo, progress }) {
     case 'monotonic-stack': overview = monotonicStackOverview; subPatterns = monotonicStackSubPatterns; break;
     case 'bfs': overview = bfsOverview; subPatterns = bfsSubPatterns; break;
     case 'dfs': overview = dfsOverview; subPatterns = dfsSubPatterns; break;
+    case 'trees': overview = treesOverview; subPatterns = treesSubPatterns; break;
     case 'backtracking': overview = backtrackingOverview; subPatterns = backtrackingSubPatterns; break;  
     case 'heap': overview = heapOverview; subPatterns = heapSubPatterns; break;
     case 'greedy': overview = greedyOverview; subPatterns = greedySubPatterns; break;
@@ -61,6 +65,8 @@ export default function PatternPage({ patternId, navigateTo, progress }) {
     case 'arrays': overview = arraysOverview; subPatterns = arraysSubPatterns; break;
     case 'strings': overview = stringsOverview; subPatterns = stringsSubPatterns; break;
     case 'advanced-ds': overview = advancedDSOverview; subPatterns = advancedDSSubPatterns; break;
+    case 'math-geometry': overview = mathGeometryOverview; subPatterns = mathGeometrySubPatterns; break;
+    case 'advanced-graphs': overview = advancedGraphOverview; subPatterns = advancedGraphSubPatterns; break;
     default:
       return <div style={{ padding: '20px', textAlign: 'center' }}>Pattern not found.</div>;
   }
@@ -125,9 +131,9 @@ export default function PatternPage({ patternId, navigateTo, progress }) {
         <h2>🧩 Sub-patterns</h2>
         <div className="sub-pattern-grid">
           {subPatterns?.map(sp => {
-            const status = progress[sp.id] || 'not-started';
+            const status = progress[`${sp.patternId}:${sp.id}`] || progress[sp.id] || 'not-started';
             return (
-              <div key={sp.id} className="sub-pattern-card" onClick={() => navigateTo(sp.id)}>
+              <div key={sp.id} className="sub-pattern-card" onClick={() => navigateTo(`${sp.patternId}:${sp.id}`)}>
                 <div className="sub-pattern-header">
                   <h3>{sp.title}</h3>
                   {status === 'complete' && <CheckCircle size={16} className="check-icon" />}

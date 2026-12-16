@@ -105,18 +105,28 @@ html, body {
 }
 
 .pattern-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 16px;
+  justify-content: center; /* This centers the last row! */
 }
+
 .pattern-card {
+  /* Calculates exactly 3 columns with a 16px gap */
+  width: calc(33.333% - 11px); 
+  min-width: 260px;  /* Stops it from getting too small on tablets */
+  max-width: 380px;  /* Stops it from stretching when only 1 or 2 are on a row */
+  
   background: white;
   border: 2px solid var(--border-soft);
   border-radius: var(--radius-lg);
   padding: 16px;
-  display: flex; flex-direction: column; gap: 8px;
+  display: flex; 
+  flex-direction: column; 
+  gap: 8px;
   transition: all 0.2s;
 }
+
 .pattern-card:not(.pattern-card-locked):hover {
   border-color: var(--accent-blue);
   box-shadow: var(--shadow-md);

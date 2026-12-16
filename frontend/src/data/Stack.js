@@ -1,3 +1,5 @@
+import { attachImplementations } from './attachImplementations';
+
 // ============================================================
 // VALID PARENTHESES — The Matching Game
 // ============================================================
@@ -519,6 +521,131 @@ public class EvaluateRPN {
     'Push result.',
   ],
 };
+
+attachImplementations(validParentheses, {
+  pseudocode: `expected ← empty stack
+FOR each character c:
+  IF c is an opener: push its matching closer
+  ELSE IF expected is empty OR pop(expected) != c: RETURN false
+RETURN expected is empty`,
+  python: `class Solution:
+  def isValid(self, text: str) -> bool:
+    expected = []
+    pairs = {'(': ')', '[': ']', '{': '}'}
+    for char in text:
+      if char in pairs:
+        expected.append(pairs[char])
+      elif not expected or expected.pop() != char:
+        return False
+    return not expected`,
+  cpp: `#include <string>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+  bool isValid(const string& text) {
+    vector<char> expected;
+    for (char c : text) {
+      if (c == '(') expected.push_back(')');
+      else if (c == '[') expected.push_back(']');
+      else if (c == '{') expected.push_back('}');
+      else if (expected.empty() || expected.back() != c) return false;
+      else expected.pop_back();
+    }
+    return expected.empty();
+  }
+};`,
+});
+
+attachImplementations(minStack, {
+  pseudocode: `push(x): push x to main; if min stack empty OR x <= min.top: push x to min
+pop(): if main.top == min.top: pop min; pop main
+top(): return main.top
+getMin(): return min.top`,
+  python: `class MinStack:
+  def __init__(self):
+    self.values = []
+    self.minima = []
+
+  def push(self, value: int) -> None:
+    self.values.append(value)
+    if not self.minima or value <= self.minima[-1]:
+      self.minima.append(value)
+
+  def pop(self) -> None:
+    value = self.values.pop()
+    if value == self.minima[-1]:
+      self.minima.pop()
+
+  def top(self) -> int:
+    return self.values[-1]
+
+  def getMin(self) -> int:
+    return self.minima[-1]`,
+  cpp: `#include <vector>
+using namespace std;
+
+class MinStack {
+  vector<int> values, minima;
+public:
+  void push(int value) {
+    values.push_back(value);
+    if (minima.empty() || value <= minima.back()) minima.push_back(value);
+  }
+  void pop() {
+    if (values.back() == minima.back()) minima.pop_back();
+    values.pop_back();
+  }
+  int top() { return values.back(); }
+  int getMin() { return minima.back(); }
+};`,
+});
+
+attachImplementations(evaluateRPN, {
+  pseudocode: `stack ← empty
+FOR each token:
+  IF token is a number: push it
+  ELSE: right ← pop; left ← pop; push left OP right
+RETURN pop(stack)`,
+  python: `class Solution:
+  def evalRPN(self, tokens: list[str]) -> int:
+    stack = []
+    for token in tokens:
+      if token in {'+', '-', '*', '/'}:
+        right, left = stack.pop(), stack.pop()
+        if token == '+': value = left + right
+        elif token == '-': value = left - right
+        elif token == '*': value = left * right
+        else:
+          quotient = abs(left) // abs(right)
+          value = -quotient if (left < 0) != (right < 0) else quotient
+        stack.append(value)
+      else:
+        stack.append(int(token))
+    return stack[-1]`,
+  cpp: `#include <string>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+  int evalRPN(vector<string>& tokens) {
+    vector<int> stack;
+    for (const string& token : tokens) {
+      if (token == "+" || token == "-" || token == "*" || token == "/") {
+        int right = stack.back(); stack.pop_back();
+        int left = stack.back(); stack.pop_back();
+        if (token == "+") stack.push_back(left + right);
+        else if (token == "-") stack.push_back(left - right);
+        else if (token == "*") stack.push_back(left * right);
+        else stack.push_back(left / right);
+      } else stack.push_back(stoi(token));
+    }
+    return stack.back();
+  }
+};`,
+});
 
 export const stackSubPatterns = [validParentheses, minStack, evaluateRPN];
 

@@ -1,24 +1,14 @@
 import React from 'react';
-import { Home, BookOpen } from 'lucide-react';
 
-export default function Header({ onHome, navigateTo }) {
+export default function Header({ onHome }) {
   return (
     <header className="app-header">
       <div className="header-inner">
-        <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-          <button className="header-home" onClick={onHome}>
-            <Home size={16} /> DSA Masterclass
-          </button>
-          
-          <button 
-            className="header-home" 
-            onClick={() => navigateTo('cheat-sheet')}
-            style={{ color: 'var(--accent-pink)' }}
-          >
-            <BookOpen size={16} /> Cheat Sheet
-          </button>
-        </div>
-        
+        <button type="button" className="header-home" onClick={onHome}>
+          <span>🏠</span>
+          <span>DSA Masterclass</span>
+        </button>
+
         <span className="header-badge">Interview Prep</span>
       </div>
     </header>

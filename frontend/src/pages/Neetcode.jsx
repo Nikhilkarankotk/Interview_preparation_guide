@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { neetcodeCategories } from '../data/neetcode';
+import { neetcodeCategories } from '../data/Neetcode';
 
 // NeetCode problem URL from slug (problem.id)
 const getNeetcodeUrl = (problem) => `https://neetcode.io/problems/${problem.id}`;

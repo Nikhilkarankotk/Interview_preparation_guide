@@ -8,7 +8,7 @@ import Header from './components/layout/Header';
 import PageNavigation from './components/layout/PageNavigation';
 import Sidebar from './components/layout/Sidebar';
 import { useProgress } from './hooks/useProgress';
-import { patterns } from './data/patterns';
+import { patterns } from './data/Patterns';
 import RoadMapPage from './pages/RoadMapPage';
 
 import { twoPointerSubPatterns } from './data/TwoPointers';

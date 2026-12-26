@@ -43,13 +43,15 @@ const NODES = [
   { id: 'Graphs', x: 565, y: 545, w: 96, h: 36 },
   { id: '1-D Dynamic Programming', x: 720, y: 545, w: 186, h: 42 },
 
-  { id: 'Intervals', x: 265, y: 650, w: 104, h: 36 },
-  { id: 'Greedy', x: 385, y: 650, w: 96, h: 36 },
-  { id: 'Advanced Graphs', x: 505, y: 650, w: 144, h: 36 },
-  { id: '2-D Dynamic Programming', x: 635, y: 650, w: 186, h: 42 },
-  { id: 'Bit Manipulation', x: 755, y: 650, w: 148, h: 36 },
+  // Bottom row — re-spaced so every gap is a uniform 30px
+  { id: 'Intervals', x: 133, y: 650, w: 104, h: 36 },
+  { id: 'Greedy', x: 263, y: 650, w: 96, h: 36 },
+  { id: 'Advanced Graphs', x: 413, y: 650, w: 144, h: 36 },
+  { id: '2-D Dynamic Programming', x: 615, y: 650, w: 200, h: 42 },
+  { id: 'Bit Manipulation', x: 819, y: 650, w: 148, h: 36 },
 
-  { id: 'Math & Geometry', x: 665, y: 755, w: 154, h: 36 },
+  // Recentred under its two parents (2-D DP @615, Bit Manipulation @819)
+  { id: 'Math & Geometry', x: 715, y: 755, w: 160, h: 36 },
 ];
 
 // Curved bezier edges between parent -> child

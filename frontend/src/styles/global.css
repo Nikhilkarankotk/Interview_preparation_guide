@@ -1368,6 +1368,9 @@ html, body {
 /* ============================================================
    ROADMAP PAGE
    ============================================================ */
+./* ============================================================
+   ROADMAP PAGE
+   ============================================================ */
 .roadmap-page {
   max-width: 1100px;
   margin: 0 auto;
@@ -1376,49 +1379,105 @@ html, body {
 .roadmap-canvas-wrap {
   width: 100%;
   overflow-x: auto;
-  border-radius: var(--radius-lg);
   border: 2px solid var(--border-soft);
-  background: #ffffff;
+  border-radius: var(--radius-lg);
+  background: var(--bg-white);
   box-shadow: var(--shadow-sm);
+  -webkit-overflow-scrolling: touch;
 }
 
 .roadmap-dot-bg {
   min-width: 960px;
-  background-color: #ffffff;
-  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  padding: 10px;
+  background-color: var(--bg-white);
+  background-image: radial-gradient(#DCE7F2 1.1px, transparent 1.1px);
   background-size: 18px 18px;
-  padding: 16px;
 }
 
 .roadmap-svg {
-  width: 100%;
-  height: auto;
   display: block;
+  width: 100%;
+  min-width: 960px;
+  height: auto;
+  overflow: visible;
 }
 
+/* Edges */
+.roadmap-edge {
+  fill: none;
+  stroke: #CBD5E0;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 0.18s ease, stroke-width 0.18s ease;
+}
+
+.roadmap-edge.active {
+  stroke: var(--accent-blue);
+  stroke-width: 3;
+}
+
+/* Nodes */
+.roadmap-node {
+  cursor: pointer;
+}
+
+.roadmap-node-rect {
+  fill: #FFFFFF;
+  stroke: #CBD5E0;
+  stroke-width: 1.5;
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+
+.roadmap-node:hover .roadmap-node-rect,
+.roadmap-node.hovered .roadmap-node-rect {
+  fill: var(--intuition);
+  stroke: var(--accent-blue);
+}
+
+.roadmap-node.selected .roadmap-node-rect {
+  fill: #EAF7FF;
+  stroke: var(--accent-blue);
+  stroke-width: 2.5;
+}
+
+.roadmap-node-text {
+  font-family: var(--font-section);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--main-text);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Progress badge */
+.roadmap-node-badge {
+  fill: var(--accent-blue);
+}
+
+.roadmap-node-badge-text {
+  font-family: var(--font-code);
+  font-size: 9px;
+  font-weight: 700;
+  fill: #FFFFFF;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Selected-node details card */
 .roadmap-detail-card {
   margin-top: 16px;
 }
 
 .roadmap-detail-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
   margin-bottom: 8px;
 }
 
-.roadmap-detail-header h2 {
-  margin-bottom: 0;
-}
-.roadmap-edge {
-  fill: none;
-  stroke: #94a3b8;
-  stroke-width: 1.5;
-}
-
-.roadmap-node-rect {
-  fill: #b4b8ff;
-  stroke: #818cf8;
-  stroke-width: 1.5;
+@media (max-width: 768px) {
+  .roadmap-dot-bg {
+    padding: 6px;
+  }
 }

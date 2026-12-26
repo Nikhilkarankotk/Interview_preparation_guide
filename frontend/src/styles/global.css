@@ -541,7 +541,7 @@ html, body {
    ============================================================ */
 @media (max-width: 1024px) {
   .app-main { padding: 20px 16px 40px; }
-  .pattern-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .pattern-grid { justify-content: center; }
   .sub-pattern-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
   .recognition-row { grid-template-columns: 1fr 1fr; }
   .recognition-row > div:nth-child(3) { grid-column: 1 / -1; }
@@ -551,8 +551,12 @@ html, body {
    RESPONSIVE — Mobile (≤ 768px)
    ============================================================ */
 @media (max-width: 768px) {
-  .app-main { padding: 16px 12px 88px; }
-  .header-inner { padding: 10px 12px; }
+  .app-right-pane .app-main {
+    padding: 16px 12px 88px;
+  }
+  .app-right-pane .header-inner {
+    padding: 10px 12px 10px 56px;
+  }
   .header-badge { font-size: 11px; padding: 2px 8px; }
 
   .hero-title { font-size: 38px; }
@@ -570,10 +574,29 @@ html, body {
   .grid-3,
   .complexity-grid,
   .recognition-row,
-  .pattern-grid,
   .sub-pattern-grid {
     grid-template-columns: 1fr !important;
     gap: 10px;
+  }
+
+  /* Pattern cards are flex, so stack them properly on mobile */
+  .pattern-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pattern-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dashboard.roadmap-page {
+    max-width: 100% !important;
+    margin: 0;
+  }
+  .roadmap-page {
+    max-width: 100%;
+    margin: 0;
   }
 
   .array-container {
@@ -675,13 +698,40 @@ html, body {
   .sub-pattern-header h3 { font-size: 14px; }
   .pattern-desc { font-size: 12px; }
   .sub-pattern-subtitle { font-size: 11px; }
+
+  /* RoadMap: readable horizontal scroll on phones */
+  .roadmap-canvas-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+    margin: 0;
+  }
+  .roadmap-dot-bg {
+    min-width: 740px;
+    padding: 6px;
+  }
+  .roadmap-svg {
+    min-width: 720px;
+    max-width: none;
+    width: 720px;
+  }
+  .roadmap-node-text {
+    font-size: 13px;
+  }
+  .roadmap-node-badge-text {
+    font-size: 10px;
+  }
 }
 
 /* ============================================================
    RESPONSIVE — Small mobile (≤ 480px)
    ============================================================ */
 @media (max-width: 480px) {
-  .app-main { padding: 12px 10px 80px; }
+  .app-right-pane .app-main {
+    padding: 12px 10px 80px;
+  }
+  .app-right-pane .header-inner {
+    padding: 10px 10px 10px 54px;
+  }
   .hero-title { font-size: 32px; }
   .page-title { font-size: 28px; }
 
@@ -711,7 +761,7 @@ html, body {
 }
 
 /* ============================================================
-   LEVEL PALETTE / ACCORDION (click to expand, down arrow)
+   LEVEL PALETTE / ACCORDION
    ============================================================ */
 .level-palette-list {
   display: flex;
@@ -1116,6 +1166,14 @@ html, body {
     width: 0 !important;
     min-width: 0 !important;
     max-width: 0 !important;
+  }
+  .app-sidebar.open {
+    width: min(var(--sidebar-width, 230px), 85vw) !important;
+    min-width: min(var(--sidebar-width, 230px), 85vw) !important;
+    max-width: min(var(--sidebar-width, 230px), 85vw) !important;
+  }
+  .sidebar-toggle-btn {
+    left: 12px !important;
   }
   .sidebar-resizer {
     display: none;

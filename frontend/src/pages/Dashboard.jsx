@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { patterns } from '../data/patterns';
+import { patterns } from '../data/Patterns';
 
 const LEVELS = [
   {

@@ -1411,3 +1411,14 @@ html, body {
 .roadmap-detail-header h2 {
   margin-bottom: 0;
 }
+.roadmap-edge {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+}
+
+.roadmap-node-rect {
+  fill: #b4b8ff;
+  stroke: #818cf8;
+  stroke-width: 1.5;
+}

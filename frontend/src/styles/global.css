@@ -36,6 +36,8 @@
   --radius-lg: 16px;
   --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
   --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+
+  --sidebar-width: 230px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -64,9 +66,13 @@ html, body {
   z-index: 100;
 }
 .header-inner {
-  max-width: 1100px; margin: 0 auto;
-  padding: 12px 20px;
-  display: flex; justify-content: space-between; align-items: center;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   gap: 8px;
 }
 .header-home {
@@ -87,9 +93,15 @@ html, body {
 .app-main {
   flex: 1;
   max-width: 1100px;
-  margin: 0 auto;
-  padding: 24px 20px 40px;
   width: 100%;
+  margin: 0;
+  padding: 24px 24px 40px;
+}
+
+.dashboard {
+  max-width: 1100px !important;
+  width: 100%;
+  margin: 0;
 }
 
 /* ============================================================
@@ -494,7 +506,10 @@ html, body {
    PAGE NAVIGATION (bottom)
    ============================================================ */
 .page-navigation {
-  max-width: 1100px; margin: 0 auto; padding: 20px;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0;
+  padding: 20px 24px;
   display: flex; justify-content: space-between; align-items: center;
   gap: 12px; border-top: 3px solid var(--divider); background: white;
   position: sticky; bottom: 0;
@@ -702,9 +717,11 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  width: 100%;
 }
 
 .level-palette {
+  width: 100%;
   background: #FFFFFF;
   border: 2px solid var(--border-soft);
   border-radius: var(--radius-lg);
@@ -738,6 +755,7 @@ html, body {
 
 .level-palette-left {
   min-width: 0;
+  flex: 1;
 }
 
 .level-palette-title-row {
@@ -849,7 +867,7 @@ html, body {
 }
 
 /* ============================================================
-   APP SHELL WITH COLLAPSIBLE LEFT SIDEBAR
+   APP SHELL WITH COLLAPSIBLE & RESIZABLE LEFT SIDEBAR
    ============================================================ */
 .app-shell {
   display: flex;
@@ -858,31 +876,38 @@ html, body {
   background: var(--bg-app);
 }
 
+/* Toggle button — top-right edge of sidebar when open, top-left when collapsed */
 .sidebar-toggle-btn {
   position: fixed;
   top: 10px;
-  left: 10px;
+  left: calc(var(--sidebar-width, 230px) - 46px);
   z-index: 200;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
   border: 1px solid var(--border-soft);
   background: #FFFFFF;
   color: var(--main-text);
-  font-size: 18px;
+  font-size: 17px;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: left 0.18s ease, border-color 0.15s, color 0.15s;
 }
 .sidebar-toggle-btn:hover {
   border-color: var(--accent-blue);
   color: var(--accent-blue);
 }
+.sidebar-toggle-btn.collapsed {
+  left: 12px;
+}
 
 .app-sidebar {
-  width: 230px;
+  width: var(--sidebar-width, 230px);
+  min-width: var(--sidebar-width, 230px);
+  max-width: var(--sidebar-width, 230px);
   flex-shrink: 0;
   background: #FFFFFF;
   border-right: 2px solid var(--border-soft);
@@ -890,13 +915,50 @@ html, body {
   top: 0;
   height: 100vh;
   overflow-y: auto;
-  transition: width 0.22s ease, opacity 0.2s ease;
+  overflow-x: hidden;
+  transition: width 0.2s ease, min-width 0.2s ease, max-width 0.2s ease, opacity 0.2s ease;
   z-index: 150;
 }
+
+/* Disable transition while actively dragging */
+.app-sidebar.resizing {
+  transition: none !important;
+  user-select: none;
+}
+
 .app-sidebar.collapsed {
-  width: 0;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
   border-right: none;
   overflow: hidden;
+}
+
+/* Drag handle fixed to right edge of sidebar */
+.sidebar-resizer {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-width, 230px);
+  transform: translateX(-4px);
+  width: 8px;
+  height: 100vh;
+  cursor: col-resize;
+  z-index: 160;
+  touch-action: none;
+}
+.sidebar-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+.sidebar-resizer:hover::after,
+.sidebar-resizer:active::after {
+  background: var(--accent-blue);
 }
 
 .sidebar-inner {
@@ -1022,21 +1084,24 @@ html, body {
   flex-direction: column;
   min-height: 100vh;
 }
+
 .app-right-pane .app-header {
   width: 100%;
 }
+
 .app-right-pane .header-inner {
   max-width: 1100px;
-  margin: 0 auto;
+  margin: 0;
   width: 100%;
-  padding: 12px 20px 12px 58px;
+  padding: 12px 28px;
 }
+
 .app-right-pane .app-main {
   flex: 1;
   max-width: 1100px;
-  margin: 0 auto;
+  margin: 0;
   width: 100%;
-  padding: 24px 20px 40px;
+  padding: 24px 28px 40px;
 }
 
 @media (max-width: 900px) {
@@ -1048,10 +1113,17 @@ html, body {
     box-shadow: var(--shadow-md);
   }
   .app-sidebar.collapsed {
-    width: 0;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
   }
-  .app-right-pane .header-inner {
-    padding-left: 58px;
+  .sidebar-resizer {
+    display: none;
+  }
+  .app-right-pane .header-inner,
+  .app-right-pane .app-main {
+    padding-left: 20px;
+    padding-right: 20px;
   }
 }
 
@@ -1103,7 +1175,8 @@ html, body {
    ============================================================ */
 .neetcode-page {
   max-width: 1100px;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
 }
 
 .nc-header-meta {
@@ -1365,19 +1438,26 @@ html, body {
     font-size: 13px;
   }
 }
+
 /* ============================================================
    ROADMAP PAGE
    ============================================================ */
-./* ============================================================
-   ROADMAP PAGE
-   ============================================================ */
+.dashboard.roadmap-page {
+  max-width: 980px !important;
+  width: 100%;
+  margin: 0 auto;
+}
+
 .roadmap-page {
-  max-width: 1100px;
+  max-width: 980px;
+  width: 100%;
   margin: 0 auto;
 }
 
 .roadmap-canvas-wrap {
   width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
   overflow-x: auto;
   border: 2px solid var(--border-soft);
   border-radius: var(--radius-lg);
@@ -1387,7 +1467,8 @@ html, body {
 }
 
 .roadmap-dot-bg {
-  min-width: 960px;
+  width: 100%;
+  min-width: 0;
   padding: 10px;
   background-color: var(--bg-white);
   background-image: radial-gradient(#DCE7F2 1.1px, transparent 1.1px);
@@ -1397,9 +1478,11 @@ html, body {
 .roadmap-svg {
   display: block;
   width: 100%;
-  min-width: 960px;
+  max-width: 960px;
+  min-width: 0;
   height: auto;
   overflow: visible;
+  margin: 0 auto;
 }
 
 /* Edges */

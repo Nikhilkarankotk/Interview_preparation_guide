@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { neetcodeCategories } from '../data/neetcode';
+import { neetcodeCategories } from '../data/Neetcode';
 
 // Map diagram node labels to NeetCode category IDs
 const NODE_TO_CATEGORY = {
